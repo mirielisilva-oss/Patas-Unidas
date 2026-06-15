@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patas Unidas - Agendamento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Menu Lateral */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background-color: #f8f9fa; 
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+            padding: 15px 10px;
+            z-index: 20;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .sidebar.collapsed { width: 68px; }
+
+        .sidebar-header {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            padding: 0 10px 0 5px; 
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .toggle-btn-sidebar {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex; 
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle-btn-sidebar:hover { background-color: rgba(0, 0, 0, 0.05); }
+
+        .btn-setas-img {
+            height: 26px;
+            width: 26px;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-setas-img.rotated { transform: rotate(180deg); }
+
+        .sidebar-animais-img {
+            height: 65px;
+            width: auto;  
+            object-fit: contain;
+            transition: opacity 0.2s, transform 0.2s;
+            opacity: 1;
+        }
+
+        .sidebar.collapsed .sidebar-animais-img {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .sidebar-menu li a {
+            color: #495057;
+            text-decoration: none;
+            font-size: 16px;
+            display: flex;
+            align-items: center; 
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .sidebar-menu li.active a {
+            background-color: rgba(0, 0, 0, 0.06);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+            color: #000000;
+        }
+
+        .sidebar-icon-img {
+            height: 32px;
+            width: 32px;
+            object-fit: contain;
+            margin-right: 18px;
+            min-width: 32px;
+        }
+
+        .toy-icon {
+            height: 34px;
+            width: 34px;
+            min-width: 34px;
+            margin-right: 16px;
+            object-fit: contain;
+        }
+
+        .menu-text {
+            transition: opacity 0.2s;
+            opacity: 1;
+            font-weight: 500;
+        }
+
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 15px;
+        }
+
+        .footer-item {
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .footer-item:hover { background-color: rgba(0, 0, 0, 0.04); }
+
+        /* Container da Direita */
+        .right-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .navbar {
+            height: 110px;
+            background-color: #f8f9fa; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            border-bottom: 1px solid #e9ecef;
+            z-index: 10;
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            justify-content: flex-start;
+            max-width: 450px; 
+        }
+
+        .search-bar input {
+            padding: 8px 24px;
+            border-radius: 25px;
+            border: 1px solid #ced4da;
+            background-color: white;
+            outline: none;
+            width: 100%;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px; 
+            flex: 1;
+            position: relative;
+        }
+
+        .profile-btn, .nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+
+        .profile-btn:hover, .nav-btn:hover { background-color: rgba(0, 0, 0, 0.05); }
+
+        .profile-avatar-top-img, .nav-icon-img {
+            width: 40px;
+            height: 40px; 
+            object-fit: contain;
+        }
+
+        .cart-badge-nav {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background-color: #ff6b6b;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f8f9fa;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .cart-badge-nav.visible { opacity: 1; }
+
+        .nav-divider {
+            width: 1px;
+            height: 50px;
+            background-color: #dee2e6;
+            margin: 0 10px;
+        }
+
+        .logo-container {
+            height: 110px;
+            width: 220px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        .logo-img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* Notificações - Ajustado para alinhar perfeitamente abaixo do Sininho */
+        .notification-dropdown {
+            position: absolute;
+            top: 65px;
+            right: 66px; /* Ajustado para ficar exatamente embaixo do botão do sino */
+            width: 320px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border: 1px solid #e9ecef;
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        .notification-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            right: 22px;
+            width: 12px;
+            height: 12px;
+            background-color: #f8f9fa;
+            transform: rotate(45deg);
+            border-left: 1px solid #e9ecef;
+            border-top: 1px solid #e9ecef;
+        }
+        .notification-dropdown.active { display: flex; }
+
+        .notif-dropdown-header {
+            padding: 14px 16px;
+            background-color: #f8f9fa;
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            border-bottom: 1px solid #e9ecef;
+            position: relative;
+        }
+
+        .notif-dropdown-body {
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 8px 0;
+        }
+
+        .notif-dropdown-item {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #495057;
+            border-bottom: 1px solid #f1f3f5;
+            line-height: 1.4;
+            transition: background-color 0.2s;
+        }
+        .notif-dropdown-item:last-child { border-bottom: none; }
+        .notif-dropdown-item:hover { background-color: #f8f9fa; }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            color: #1a202c; 
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- VISUAL FORMULÁRIO --- */
+        .booking-container {
+            max-width: 800px;
+            margin: 0;
+        }
+
+        .booking-step {
+            margin-bottom: 30px;
+        }
+
+        .booking-step-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2d3748;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .option-grid-triple {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .option-card {
+            border: 1px solid #cbd5e0;
+            padding: 18px;
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #4a5568;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #edf2f7;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .option-card:hover { 
+            border-color: #a0aec0;
+            background-color: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .option-card.selected {
+            border-color: #0a2540;
+            background-color: #0a2540; 
+            color: white;
+            box-shadow: 0 4px 12px rgba(10, 37, 64, 0.25);
+        }
+
+        .price-tag {
+            font-size: 13px;
+            color: #1e3a8a; 
+            font-weight: 700;
+        }
+        .option-card.selected .price-tag {
+            color: #93c5fd;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e0;
+            font-size: 15px;
+            outline: none;
+            color: #2d3748;
+            background-color: #ffffff;
+        }
+
+        .input-field:focus { 
+            border-color: #0a2540;
+        }
+
+        .gender-section {
+            display: none;
+            margin-top: 20px;
+            background-color: #e2e8f0;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px dashed #a0aec0;
+        }
+        .gender-section.visible { display: block; }
+
+        /* CALENDÁRIO */
+        .calendar-wrapper {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e0;
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 400px;
+        }
+
+        .calendar-header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendar-month-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .calendar-nav-btn {
+            background-color: #edf2f7;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 700;
+            font-size: 12px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .calendar-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .calendar-day-cell {
+            padding: 10px 0;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            border-radius: 10px;
+            cursor: pointer;
+            background-color: #f7fafc;
+        }
+        .calendar-day-cell:hover:not(.disabled) { background-color: #e2e8f0; }
+        .calendar-day-cell.disabled {
+            color: #cbd5e0;
+            cursor: not-allowed;
+            background-color: transparent;
+        }
+        .calendar-day-cell.selected {
+            background-color: #0a2540;
+            color: white;
+        }
+
+        .hours-section { display: none; }
+        .hours-section.visible { display: block; }
+
+        .hours-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .hour-card {
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            cursor: pointer;
+            background-color: #edf2f7;
+        }
+        .hour-card:hover { background-color: #e2e8f0; }
+        .hour-card.selected {
+            background-color: #2d3748;
+            color: #fff;
+        }
+
+        .submit-booking-btn {
+            width: 100%;
+            background-color: #FFCC00;
+            color: #1a202c;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+
+        /* --- ESTILOS DO CARRINHO E CHECKOUT --- */
+        .cart-sidebar-overlay, .checkout-sidebar-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .cart-sidebar-overlay.active, .checkout-sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .cart-sidebar, .checkout-sidebar {
+            position: fixed;
+            top: 0; right: -460px;
+            width: 450px; height: 100vh;
+            background-color: white;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.1);
+            z-index: 1002;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cart-sidebar.active, .checkout-sidebar.active { right: 0; }
+
+        .cart-header, .checkout-header {
+            padding: 24px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cart-header h2, .checkout-header h2 { font-size: 20px; color: #212529; font-weight: 700; }
+        .close-cart-btn, .close-checkout-btn { background: none; border: none; font-size: 28px; cursor: pointer;
+            color: #868e96; }
+
+        .cart-items-container, .checkout-scroll-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            color: #212529;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f1f3f5;
+        }
+        
+        .cart-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #0c3327;
+            cursor: pointer;
+        }
+
+        .cart-item-img { width: 60px; height: 60px; object-fit: contain; }
+        .cart-item-details { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+        .cart-item-title { font-size: 13px; font-weight: 600; color: #212529; line-height: 1.3; }
+        .cart-item-kg { font-size: 11px; color: #868e96; font-weight: 500; }
+        
+        .cart-item-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+        }
+        .cart-item-price { font-size: 14px; font-weight: 700; color: #212529; }
+        
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            background-color: #f1f3f5;
+            border-radius: 20px;
+            padding: 2px 6px;
+            gap: 8px;
+        }
+        .qty-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #495057;
+        }
+        .qty-val { font-size: 13px; font-weight: 700; color: #212529; min-width: 14px; text-align: center; }
+
+        .remove-item-btn { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 11px;
+            font-weight: 600; text-align: left; margin-top: 2px; width: fit-content; }
+        .cart-empty-msg { text-align: center; color: #868e96; font-size: 14px; margin-top: 40px; }
+
+        .cart-footer, .checkout-footer {
+            padding: 24px;
+            border-top: 1px solid #e9ecef;
+            background-color: #f8f9fa;
+        }
+        .cart-total-row, .checkout-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .cart-total-label, .checkout-total-label { font-size: 15px; font-weight: 600; color: #495057; }
+        .cart-total-value, .checkout-total-value { font-size: 22px; font-weight: 700; color: #212529; }
+        .checkout-btn, .place-order-btn { width: 100%; background-color: #FFCC00; color: #212529;
+            border: none; padding: 14px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+        .checkout-section-title { font-size: 14px; font-weight: 700; color: #495057; text-transform: uppercase; margin-top: 10px; margin-bottom: 10px; border-bottom: 2px solid #f1f3f5; padding-bottom: 4px; }
+        .payment-methods-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+        
+        .method-card { border: 1px solid #ced4da; padding: 12px 8px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600; color: #495057; cursor: pointer; transition: all 0.2s; background-color: #fff; }
+        .method-card.selected { border-color: #0c3327; background-color: rgba(12, 51, 39, 0.05); color: #0c3327; }
+
+        .payment-form-panel { display: none; flex-direction: column; gap: 12px; background-color: #f8f9fa; padding: 16px; border-radius: 10px; border: 1px solid #e9ecef; }
+        .payment-form-panel.active { display: flex; }
+        
+        .shipping-panel { display: flex; flex-direction: column; gap: 12px; background-color: #f8f9fa; padding: 16px; border-radius: 10px; border: 1px solid #e9ecef; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: #495057; text-align: left; }
+        .form-group input, .form-group select { padding: 10px; border-radius: 6px; border: 1px solid #ced4da; font-size: 13px; outline: none; background-color: #fff; color: #212529; width: 100%; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        
+        .pix-container { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+        .pix-qrcode-placeholder { width: 140px; height: 140px; background-color: #ddd; border: 4px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #666; font-weight: bold; }
+        .pix-code-box { width: 100%; padding: 8px; background-color: #fff; border: 1px dashed #ced4da; border-radius: 6px; font-family: monospace; font-size: 11px; word-break: break-all; color: #212529; }
+        .boleto-container { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #495057; line-height: 1.4; }
+
+        @media (max-width: 1024px) {
+            .option-grid, .option-grid-triple { grid-template-columns: 1fr; }
+            .hours-grid { grid-template-columns: repeat(2, 1fr); }
+            .cart-sidebar, .checkout-sidebar { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="toggle-btn-sidebar" id="toggleBtn"><img src="setas.png" class="btn-setas-img" id="setasImg"></button>
+            <img src="animais.png" class="sidebar-animais-img" alt="Animais Patas Unidas">
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="menu.html"><img src="home.png" class="sidebar-icon-img"><span class="menu-text">Início</span></a></li>
+            <li><a href="racao.html"><img src="ração.png" class="sidebar-icon-img"><span class="menu-text">Ração</span></a></li>
+            <li><a href="brinquedos.html"><img src="brinquedos.png" class="toy-icon"><span class="menu-text">Brinquedos</span></a></li>
+            <li class="active"><a href="agendamento.html"><img src="calendar.png" class="sidebar-icon-img"><span class="menu-text">Agendamento</span></a></li>
+            <li><a href="doacoes.html"><img src="doações.png" class="sidebar-icon-img"><span class="menu-text">Doações</span></a></li>
+            <li><a href="remedios.html"><img src="remedios.png" class="sidebar-icon-img"><span class="menu-text">Remédios</span></a></li>
+            <li><a href="sobre.html"><img src="infor.png" class="sidebar-icon-img"><span class="menu-text">Sobre nós</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="footer-item" id="configMenuBtn"><img src="config.png" class="sidebar-icon-img"><span class="menu-text">Configurações</span></div>
+        </div>
+    </aside>
+
+    <div class="right-container">
+        <nav class="navbar">
+            <div class="search-bar"><input type="text" placeholder="Pesquisar agendamentos..."></div>
+            <div class="nav-right">
+                <button class="profile-btn" id="userMenuBtn"><img src="user.png" class="profile-avatar-top-img"></button>
+                <button class="nav-btn" id="navNotificationBtn"><img src="sino.png" class="nav-icon-img"></button>
+                <button class="nav-btn" id="navCartBtn"><img src="carrinho.png" class="nav-icon-img"><div class="cart-badge-nav" id="navCartBadge">0</div></button>
+                <div class="nav-divider"></div>
+                <div class="logo-container"><a href="menu.html"><img src="logo.png" class="logo-img"></a></div>
+
+                <div class="notification-dropdown" id="notificationDropdown">
+                    <div class="notif-dropdown-header">Notificações</div>
+                    <div class="notif-dropdown-body">
+                        <div class="notif-dropdown-item">🐾 Bem-vindo ao sistema de agendamentos online!</div>
+                        <div class="notif-dropdown-item">❤️ Confira nossa nova aba de Doações para apoiar ONGs!</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="content" id="mainContent">
+            <h1 class="page-title">📅 Agendamento Clínico & Cuidados</h1>
+            
+            <div class="booking-container">
+                <div class="booking-step">
+                    <div class="booking-step-title">🐾 1. Selecione o Tipo do seu Pet</div>
+                    <div class="option-grid">
+                        <div class="option-card" data-type="pet" id="petCao" onclick="selectPet(this, 'Cão')">Cão (Cachorro)</div>
+                        <div class="option-card" data-type="pet" id="petGato" onclick="selectPet(this, 'Gato')">Gato (Felino)</div>
+                    </div>
+                </div>
+
+                <div class="booking-step">
+                    <div class="booking-step-title">🩺 2. Escolha o Procedimento</div>
+                    <div class="option-grid-triple">
+                        <div class="option-card" data-type="service" onclick="selectService(this, 'Vacinação', 80)">
+                            <span>Vacinação</span>
+                            <span class="price-tag">R$ 80,00</span>
+                        </div>
+                        <div class="option-card" data-type="service" id="cardConsulta" onclick="selectService(this, 'Consulta Médica', 0)">
+                            <span>Consulta Médica</span>
+                            <span class="price-tag" id="consultaPriceLabel">Escolha o pet...</span>
+                        </div>
+                        <div class="option-card" data-type="service" onclick="selectService(this, 'Castração', 0)">
+                            <span>Cirurgia de Castração</span>
+                            <span class="price-tag">A partir de R$ 180</span>
+                        </div>
+                    </div>
+
+                    <div class="gender-section" id="genderSection">
+                        <div class="booking-step-title" style="font-size:13px; color:#4a5568;">🧬 Selecione o Gênero para Castração</div>
+                        <div class="option-grid">
+                            <div class="option-card" data-type="gender" onclick="selectGender(this, 'Macho', 180)">
+                                <span>Macho</span>
+                                <span class="price-tag">R$ 180,00</span>
+                            </div>
+                            <div class="option-card" data-type="gender" onclick="selectGender(this, 'Fêmea', 250)">
+                                <span>Fêmea</span>
+                                <span class="price-tag">R$ 250,00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="booking-step">
+                    <div class="booking-step-title">✏️ 3. Nome do Pet</div>
+                    <input type="text" id="petNameInput" class="input-field" placeholder="Ex: Thor, Mel, Mia...">
+                </div>
+
+                <div class="booking-step">
+                    <div class="booking-step-title">🎂 4. Idade do Pet</div>
+                    <select id="petAgeSelect" class="input-field">
+                        <option value="">Selecione a idade...</option>
+                        <option value="Filhote (Menos de 1 ano)">Filhote (Menos de 1 ano)</option>
+                        <option value="1 a 3 anos">1 a 3 anos</option>
+                        <option value="4 a 6 anos">4 a 6 anos</option>
+                        <option value="7 a 10 anos">7 a 10 anos</option>
+                        <option value="Mais de 10 anos">Idoso (Mais de 10 anos)</option>
+                    </select>
+                </div>
+
+                <div class="booking-step">
+                    <div class="booking-step-title">📆 5. Escolha o Dia no Calendário</div>
+                    <div class="calendar-wrapper">
+                        <div class="calendar-header-nav">
+                            <button class="calendar-nav-btn" onclick="changeMonth(-1)">&lt;</button>
+                            <span class="calendar-month-title" id="calendarMonthTitle">Junho 2026</span>
+                            <button class="calendar-nav-btn" onclick="changeMonth(1)">&gt;</button>
+                        </div>
+                        <div class="calendar-weekdays">
+                            <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                        </div>
+                        <div class="calendar-days-grid" id="calendarDaysGrid"></div>
+                    </div>
+                </div>
+
+                <div class="booking-step hours-section" id="hoursSection">
+                    <div class="booking-step-title" id="hoursTitle">⏰ 6. Horários Disponíveis</div>
+                    <div class="hours-grid">
+                        <div class="hour-card" onclick="selectHour(this)">09:00</div>
+                        <div class="hour-card" onclick="selectHour(this)">10:30</div>
+                        <div class="hour-card" onclick="selectHour(this)">13:00</div>
+                        <div class="hour-card" onclick="selectHour(this)">14:30</div>
+                        <div class="hour-card" onclick="selectHour(this)">16:00</div>
+                        <div class="hour-card" onclick="selectHour(this)">17:30</div>
+                    </div>
+                </div>
+
+                <button class="submit-booking-btn" id="submitBookingBtn">✨ Confirmar Agendamento</button>
+            </div>
+        </main>
+    </div>
+
+    <div class="cart-sidebar-overlay" id="cartOverlay"></div>
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>Sua Sacola</h2>
+            <button class="close-cart-btn" id="closeCartBtn">&times;</button>
+        </div>
+        <div class="cart-items-container" id="cartItemsContainer"></div>
+        <div class="cart-footer">
+            <div class="cart-total-row">
+                <span class="cart-total-label">Total selecionado:</span>
+                <span class="cart-total-value" id="cartTotalValue">R$ 0,00</span>
+            </div>
+            <button class="checkout-btn" id="goToCheckoutBtn">Finalizar Compra</button>
+        </div>
+    </aside>
+
+    <div class="checkout-sidebar-overlay" id="checkoutOverlay"></div>
+    <aside class="checkout-sidebar" id="checkoutSidebar">
+        <div class="checkout-header">
+            <h2 id="checkoutHeaderTitle">Finalizar Pedido</h2>
+            <button class="close-checkout-btn" id="closeCheckoutBtn">&times;</button>
+        </div>
+        <div class="checkout-scroll-container">
+            <div id="checkoutShippingSection">
+                <h3 class="checkout-section-title">Endereço de Entrega</h3>
+                <div class="shipping-panel">
+                    <div class="form-group">
+                        <label>CEP</label>
+                        <input type="text" id="checkoutCep" placeholder="00000-000">
+                    </div>
+                    <div class="form-group">
+                        <label>Rua / Logradouro</label>
+                        <input type="text" id="checkoutRua" placeholder="Av. Principal, Nome da Rua...">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Número</label>
+                            <input type="text" id="checkoutNumero" placeholder="123">
+                        </div>
+                        <div class="form-group">
+                            <label>Complemento</label>
+                            <input type="text" id="checkoutApto" placeholder="Apto, Bloco...">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Bairro</label>
+                            <input type="text" id="checkoutBairro" placeholder="Centro">
+                        </div>
+                        <div class="form-group">
+                            <label>Cidade</label>
+                            <input type="text" id="checkoutCidade" placeholder="Sua Cidade">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h3 class="checkout-section-title">Forma de Pagamento</h3>
+            <div class="payment-methods-grid">
+                <div class="method-card selected" data-method="pix" id="methodPixBtn">Pix</div>
+                <div class="method-card" data-method="card" id="methodCardBtn">Cartão</div>
+                <div class="method-card" data-method="boleto" id="methodBoletoBtn">Boleto</div>
+            </div>
+            <div class="payment-form-panel active" id="panel-pix">
+                <div class="pix-container">
+                    <div class="pix-qrcode-placeholder">QR CODE PIX</div>
+                    <p style="font-size: 13px; color: #666;">Escaneie o código acima ou copie a chave aleatória abaixo para pagar:</p>
+                    <div class="pix-code-box">00020101021226870014br.gov.bcb.pix2565...</div>
+                </div>
+            </div>
+            <div class="payment-form-panel" id="panel-card">
+                <div class="form-group">
+                    <label>Número do Cartão</label>
+                    <input type="text" placeholder="0000 0000 0000 0000">
+                </div>
+                <div class="form-group">
+                    <label>Nome Impresso</label>
+                    <input type="text" placeholder="Fulano de Tal">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Validade</label>
+                        <input type="text" placeholder="MM/AA">
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="text" placeholder="123">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Parcelas</label>
+                    <select>
+                        <option>1x à vista (sem juros)</option>
+                        <option>2x sem juros</option>
+                        <option>3x sem juros</option>
+                    </select>
+                </div>
+            </div>
+            <div class="payment-form-panel" id="panel-boleto">
+                <div class="boleto-container">
+                    <p><strong>Atenção:</strong> O boleto bancário leva de 1 a 2 dias úteis para compensação.</p>
+                </div>
+            </div>
+        </div>
+        <div class="checkout-footer">
+            <div class="checkout-total-row">
+                <span class="checkout-total-label" id="checkoutTotalLabel">Total a Pagar:</span>
+                <span class="checkout-total-value" id="checkoutTotalValue">R$ 0,00</span>
+            </div>
+            <button class="place-order-btn" id="confirmOrderBtn">Confirmar e Pagar</button>
+        </div>
+    </aside>
+
+    <div id="userModalOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 40px; border-radius: 20px; width: 440px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.3); position: relative;">
+            <button id="closeUserModal" style="position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
+            <h3 style="margin-bottom: 25px; color: #333; font-size: 22px; font-weight: 700;">Minha Conta</h3>
+            
+            <button id="googleLoginBtn" style="width: 100%; padding: 12px; border: 1px solid #cbd5e0; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; font-weight: bold; margin-bottom: 25px; font-size: 15px; color: #333;">
+                <svg width="20" height="20" viewBox="0 0 24 24" style="display: block;">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v3.92h6.69c-.29 1.5-.1.14 1.14 2.34l3.35 2.59c1.96-1.8 3.09-4.46 3.09-7.78z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.35-2.59c-.93.62-2.11 1-3.58 1-2.76 0-5.1-1.86-5.94-4.36H1.58v2.68C3.56 22 7.56 24 12 24z"/>
+                    <path fill="#FBBC05" d="M6.06 15.14c-.22-.67-.35-1.39-.35-2.14s.13-1.47.35-2.14V8.18H1.58A11.93 11.93 0 0 0 0 13c0 1.74.37 3.39 1.03 4.88l4.47-3.41-1.44-1.33z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44C17.93 1.19 15.24 0 12 0 7.56 0 3.56 2 1.58 5.68l4.48 3.48c.84-2.5 3.18-4.41 5.94-4.41z"/>
+                </svg>
+                Entrar com o Google
+            </button>
+            
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-bottom: 25px;">
+            
+            <div style="position: relative; width: 110px; height: 110px; margin: 0 auto 25px; cursor: pointer;" onclick="document.getElementById('userFileInput').click();">
+                <img id="userAvatarPreview" src="user.png" alt="Foto do Usuário" style="width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid #ffcc00;">
+            </div>
+            <input type="file" id="userFileInput" accept="image/*" style="display: none;">
+            
+            <input type="text" id="userNameInput" placeholder="Seu Nome completo" style="width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 15px; outline: none;">
+            <input type="email" id="userEmailInput" placeholder="Seu E-mail" style="width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 15px; outline: none;">
+            <input type="tel" id="userPhoneInput" placeholder="Seu Telefone / WhatsApp" style="width: 100%; padding: 12px; margin-bottom: 25px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 15px; outline: none;">
+            
+            <button id="saveUserInfoBtn" style="width: 100%; padding: 14px; background-color: #ffcc00; border: none; border-radius: 8px; color: #333; font-weight: bold; cursor: pointer; font-size: 16px; transition: background 0.2s;">
+                Salvar Informações
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const setasImg = document.getElementById('setasImg');
+        const navNotificationBtn = document.getElementById('navNotificationBtn');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        let selectedPetType = "";
+        let selectedService = "";
+        let selectedGender = "";
+        let finalPrice = 0;
+        let selectedHourText = "";
+        let selectedFullDate = "";
+        let currentDate = new Date();
+        let checkoutMode = "booking";
+
+        if(toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+                setasImg.classList.toggle('rotated');
+            });
+        }
+
+        if(navNotificationBtn) {
+            navNotificationBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                notificationDropdown.classList.toggle('active');
+            });
+        }
+
+        document.addEventListener('click', () => {
+            if(notificationDropdown) notificationDropdown.classList.remove('active');
+        });
+
+        function selectPet(element, type) {
+            document.querySelectorAll('.option-card[data-type="pet"]').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedPetType = type;
+            const consultaLabel = document.getElementById('consultaPriceLabel');
+            if (type === 'Cão') {
+                consultaLabel.textContent = "R$ 120,00";
+            } else {
+                consultaLabel.textContent = "R$ 100,00";
+            }
+            const cardConsulta = document.getElementById('cardConsulta');
+            if(cardConsulta.classList.contains('selected')) {
+                finalPrice = (type === 'Cão') ? 120 : 100;
+            }
+        }
+
+        function selectService(element, service, basePrice) {
+            document.querySelectorAll('.option-card[data-type="service"]').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedService = service;
+            const genderSection = document.getElementById('genderSection');
+            if (service === 'Castração') {
+                genderSection.classList.add('visible');
+                selectedGender = "";
+                finalPrice = 0;
+            } else {
+                genderSection.classList.remove('visible');
+                document.querySelectorAll('.option-card[data-type="gender"]').forEach(c => c.classList.remove('selected'));
+                if (service === 'Consulta Médica') {
+                    finalPrice = (selectedPetType === 'Cão') ? 120 : 100;
+                } else {
+                    finalPrice = basePrice;
+                }
+            }
+        }
+
+        function selectGender(element, gender, price) {
+            document.querySelectorAll('.option-card[data-type="gender"]').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedGender = gender;
+            finalPrice = price;
+        }
+
+        function selectHour(element) {
+            document.querySelectorAll('.hour-card').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedHourText = element.textContent;
+        }
+
+        function renderCalendar() {
+            const monthTitle = document.getElementById('calendarMonthTitle');
+            const daysGrid = document.getElementById('calendarDaysGrid');
+            if(!daysGrid) return;
+            
+            daysGrid.innerHTML = "";
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            monthTitle.textContent = `${meses[month]} ${year}`;
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.classList.add('calendar-day-cell', 'disabled');
+                daysGrid.appendChild(emptyCell);
+            }
+
+            const hoje = new Date();
+            for (let day = 1; day <= totalDays; day++) {
+                const cell = document.createElement('div');
+                cell.classList.add('calendar-day-cell');
+                cell.textContent = day;
+
+                const cellDate = new Date(year, month, day);
+                if (cellDate.setHours(0,0,0,0) < hoje.setHours(0,0,0,0)) {
+                    cell.classList.add('disabled');
+                } else {
+                    cell.addEventListener('click', () => {
+                        document.querySelectorAll('.calendar-day-cell').forEach(c => c.classList.remove('selected'));
+                        cell.classList.add('selected');
+                        selectedFullDate = `${day}/${month + 1}/${year}`;
+                        
+                        const hoursSection = document.getElementById('hoursSection');
+                        if(hoursSection) hoursSection.classList.add('visible');
+                    });
+                }
+                daysGrid.appendChild(cell);
+            }
+        }
+
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            renderCalendar();
+            const hoursSection = document.getElementById('hoursSection');
+            if(hoursSection) hoursSection.classList.remove('visible');
+            selectedFullDate = "";
+            selectedHourText = "";
+        }
+
+        // Controle do Modal do Usuário e da Pesquisa
+        document.addEventListener('DOMContentLoaded', () => {
+            const userMenuBtn = document.getElementById('userMenuBtn');
+            const userModalOverlay = document.getElementById('userModalOverlay');
+            const closeUserModal = document.getElementById('closeUserModal');
+            const userFileInput = document.getElementById('userFileInput');
+            const userAvatarPreview = document.getElementById('userAvatarPreview');
+            const saveUserInfoBtn = document.getElementById('saveUserInfoBtn');
+            const searchInput = document.querySelector('.search-bar input');
+
+            if (userMenuBtn) {
+                userMenuBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    userModalOverlay.style.display = 'flex';
+                });
+            }
+
+            if (closeUserModal) {
+                closeUserModal.addEventListener('click', () => {
+                    userModalOverlay.style.display = 'none';
+                });
+            }
+
+            if (userModalOverlay) {
+                userModalOverlay.addEventListener('click', (e) => {
+                    if (e.target === userModalOverlay) {
+                        userModalOverlay.style.display = 'none';
+                    }
+                });
+            }
+
+            if (userFileInput) {
+                userFileInput.addEventListener('change', function() {
+                    const file = this.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            userAvatarPreview.src = e.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
+            if (saveUserInfoBtn) {
+                saveUserInfoBtn.addEventListener('click', () => {
+                    const nome = document.getElementById('userNameInput').value;
+                    const email = document.getElementById('userEmailInput').value;
+                    const telefone = document.getElementById('userPhoneInput').value;
+                    alert(`Informações salvas com sucesso!\nNome: ${nome}\nE-mail: ${email}\nTelefone: ${telefone}`);
+                    userModalOverlay.style.display = 'none';
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const termo = this.value.toLowerCase().trim();
+
+                        if (termo.includes('ração') || termo.includes('racao')) {
+                            window.location.href = 'racao.html';
+                        } 
+                        else if (termo.includes('doação') || termo.includes('doacao') || termo.includes('doações')) {
+                            window.location.href = 'doacoes.html';
+                        } 
+                        else if (termo.includes('brinquedo') || termo.includes('brinquedos')) {
+                            window.location.href = 'brinquedos.html';
+                        } 
+                        else {
+                            alert('Nenhum resultado encontrado para: ' + termo);
+                        }
+                    }
+                });
+            }
+        });
+
+        // Lógica Global do Carrinho de Compras Compartilhado
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const navCartBtn = document.getElementById('navCartBtn');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartTotalValue = document.getElementById('cartTotalValue');
+        const navCartBadge = document.getElementById('navCartBadge');
+        const goToCheckoutBtn = document.getElementById('goToCheckoutBtn');
+
+        const checkoutSidebar = document.getElementById('checkoutSidebar');
+        const checkoutOverlay = document.getElementById('checkoutOverlay');
+        const closeCheckoutBtn = document.getElementById('closeCheckoutBtn');
+        const confirmOrderBtn = document.getElementById('confirmOrderBtn');
+
+        if(navCartBtn) {
+            navCartBtn.addEventListener('click', () => {
+                renderCartItems();
+                if(cartSidebar) cartSidebar.classList.add('active');
+                if(cartOverlay) cartOverlay.classList.add('active');
+            });
+        }
+        if(closeCartBtn) {
+            closeCartBtn.addEventListener('click', () => {
+                if(cartSidebar) cartSidebar.classList.remove('active');
+                if(cartOverlay) cartOverlay.classList.remove('active');
+            });
+        }
+        if(cartOverlay) {
+            cartOverlay.addEventListener('click', () => {
+                if(cartSidebar) cartSidebar.classList.remove('active');
+                if(cartOverlay) cartOverlay.classList.remove('active');
+            });
+        }
+
+        if(closeCheckoutBtn) {
+            closeCheckoutBtn.addEventListener('click', () => {
+                if(checkoutSidebar) checkoutSidebar.classList.remove('active');
+                if(checkoutOverlay) checkoutOverlay.classList.remove('active');
+            });
+        }
+        if(checkoutOverlay) {
+            checkoutOverlay.addEventListener('click', () => {
+                if(checkoutSidebar) checkoutSidebar.classList.remove('active');
+                if(checkoutOverlay) checkoutOverlay.classList.remove('active');
+            });
+        }
+
+        const methodCards = document.querySelectorAll('.method-card');
+        const panels = document.querySelectorAll('.payment-form-panel');
+        methodCards.forEach(card => {
+            card.addEventListener('click', () => {
+                methodCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                const method = card.getAttribute('data-method');
+                panels.forEach(p => p.classList.remove('active'));
+                const targetPanel = document.getElementById(`panel-${method}`);
+                if(targetPanel) targetPanel.classList.add('active');
+            });
+        });
+
+        function getCartItems() {
+            try {
+                return JSON.parse(localStorage.getItem('cartItems')) || [];
+            } catch(e) {
+                return [];
+            }
+        }
+
+        function saveCartItems(items) {
+            localStorage.setItem('cartItems', JSON.stringify(items));
+            calculateCartTotalOnly();
+        }
+
+        function calculateCartTotalOnly() {
+            const items = getCartItems();
+            let count = 0;
+            items.forEach(i => count += (i.quantity || 1));
+            if(navCartBadge) {
+                navCartBadge.textContent = count;
+                if(count > 0) navCartBadge.classList.add('visible');
+                else navCartBadge.classList.remove('visible');
+            }
+        }
+
+        function renderCartItems() {
+            if(!cartItemsContainer) return;
+            const items = getCartItems();
+            cartItemsContainer.innerHTML = "";
+
+            if(items.length === 0) {
+                cartItemsContainer.innerHTML = `<div class="cart-empty-msg">Sua sacola está vazia.</div>`;
+                if(cartTotalValue) cartTotalValue.textContent = "R$ 0,00";
+                return;
+            }
+
+            let total = 0;
+            items.forEach((item, index) => {
+                const itemPrice = parseFloat(item.price) || 0;
+                const qty = item.quantity || 1;
+                const subtotal = itemPrice * qty;
+                total += subtotal;
+
+                const div = document.createElement('div');
+                div.classList.add('cart-item');
+                div.innerHTML = `
+                    <img src="${item.img || 'ração.png'}" class="cart-item-img">
+                    <div class="cart-item-details">
+                        <span class="cart-item-title">${item.title || 'Produto'}</span>
+                        <span class="cart-item-kg">${item.kg || ''}</span>
+                        <div class="cart-item-bottom">
+                            <span class="cart-item-price">R$ ${itemPrice.toFixed(2).replace('.', ',')}</span>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                                <span class="qty-val">${qty}</span>
+                                <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                            </div>
+                        </div>
+                        <button class="remove-item-btn" onclick="removeCartItem(${index})">Remover</button>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(div);
+            });
+
+            if(cartTotalValue) cartTotalValue.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        window.updateQty = function(index, change) {
+            const items = getCartItems();
+            if(!items[index]) return;
+            items[index].quantity = (items[index].quantity || 1) + change;
+            if(items[index].quantity <= 0) {
+                items.splice(index, 1);
+            }
+            saveCartItems(items);
+            renderCartItems();
+        };
+
+        window.removeCartItem = function(index) {
+            const items = getCartItems();
+            items.splice(index, 1);
+            saveCartItems(items);
+            renderCartItems();
+        };
+
+        if(goToCheckoutBtn) {
+            goToCheckoutBtn.addEventListener('click', () => {
+                const items = getCartItems();
+                if(items.length === 0) {
+                    alert("Sua sacola está vazia!");
+                    return;
+                }
+                checkoutMode = "products";
+                
+                if(cartSidebar) cartSidebar.classList.remove('active');
+                if(cartOverlay) cartOverlay.classList.remove('active');
+
+                const checkoutShippingSection = document.getElementById('checkoutShippingSection');
+                const checkoutHeaderTitle = document.getElementById('checkoutHeaderTitle');
+                const checkoutTotalLabel = document.getElementById('checkoutTotalLabel');
+
+                if(checkoutHeaderTitle) checkoutHeaderTitle.textContent = "Finalizar Pedido";
+                if(checkoutTotalLabel) checkoutTotalLabel.textContent = "Total a Pagar:";
+                if(checkoutShippingSection) checkoutShippingSection.style.display = "block";
+
+                methodCards.forEach(c => c.classList.remove('selected'));
+                panels.forEach(p => p.classList.remove('active'));
+                const defaultPixBtn = document.getElementById('methodPixBtn');
+                if(defaultPixBtn) defaultPixBtn.classList.add('selected');
+                const defaultPixPanel = document.getElementById('panel-pix');
+                if(defaultPixPanel) defaultPixPanel.classList.add('active');
+
+                if(checkoutSidebar) checkoutSidebar.classList.add('active');
+                if(checkoutOverlay) checkoutOverlay.classList.add('active');
+                calculateCheckoutTotal();
+            });
+        }
+
+        function calculateCheckoutTotal() {
+            const checkoutTotalValue = document.getElementById('checkoutTotalValue');
+            if(!checkoutTotalValue) return;
+
+            if(checkoutMode === "booking") {
+                checkoutTotalValue.textContent = `R$ ${finalPrice.toFixed(2).replace('.', ',')}`;
+            } else {
+                const items = getCartItems();
+                let total = 0;
+                items.forEach(i => {
+                    total += (parseFloat(i.price) || 0) * (i.quantity || 1);
+                });
+                checkoutTotalValue.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            }
+        }
+
+        if(confirmOrderBtn) {
+            confirmOrderBtn.addEventListener('click', () => {
+                if(checkoutMode === "booking") {
+                    alert(`🎉 Agendamento Clínico confirmado e pago com sucesso!\nProcedimento: ${selectedService}\nData: ${selectedFullDate} às ${selectedHourText}`);
+                    document.getElementById('petNameInput').value = "";
+                    document.getElementById('petAgeSelect').value = "";
+                    document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                    const genderSection = document.getElementById('genderSection');
+                    if(genderSection) genderSection.classList.remove('visible');
+                    const hoursSection = document.getElementById('hoursSection');
+                    if(hoursSection) hoursSection.classList.remove('visible');
+                    selectedPetType = ""; selectedService = ""; selectedGender = ""; finalPrice = 0; selectedHourText = ""; selectedFullDate = "";
+                    renderCalendar();
+                } else {
+                    alert("🛍️ Compra de produtos realizada com sucesso! Obrigado por comprar no Patas Unidas.");
+                    localStorage.removeItem('cartItems');
+                    calculateCartTotalOnly();
+                }
+                if(checkoutSidebar) checkoutSidebar.classList.remove('active');
+                if(checkoutOverlay) checkoutOverlay.classList.remove('active');
+            });
+        }
+
+        const submitBookingBtn = document.getElementById('submitBookingBtn');
+        if(submitBookingBtn) {
+            submitBookingBtn.addEventListener('click', () => {
+                if (!selectedPetType) { alert("Por favor, selecione o tipo do seu pet (Cão ou Gato)."); return; }
+                if (!selectedService) { alert("Por favor, escolha o procedimento desejado."); return; }
+                if (selectedService === 'Castração' && !selectedGender) { alert("Por favor, selecione o gênero para a castração."); return; }
+                
+                const name = document.getElementById('petNameInput').value.trim();
+                if (!name) { alert("Por favor, insira o nome do seu pet."); return; }
+                
+                const age = document.getElementById('petAgeSelect').value;
+                if (!age) { alert("Por favor, selecione a idade do seu pet."); return; }
+                if (!selectedFullDate) { alert("Por favor, selecione um dia disponível no calendário."); return; }
+                if (!selectedHourText) { alert("Por favor, selecione um horário para o atendimento."); return; }
+
+                checkoutMode = "booking";
+                const checkoutShippingSection = document.getElementById('checkoutShippingSection');
+                const checkoutHeaderTitle = document.getElementById('checkoutHeaderTitle');
+                const checkoutTotalLabel = document.getElementById('checkoutTotalLabel');
+
+                if(checkoutHeaderTitle) checkoutHeaderTitle.textContent = "Pagar Agendamento";
+                if(checkoutTotalLabel) checkoutTotalLabel.textContent = "Total do Procedimento:";
+                
+                if(checkoutShippingSection) checkoutShippingSection.style.display = "none";
+                
+                methodCards.forEach(c => c.classList.remove('selected'));
+                panels.forEach(p => p.classList.remove('active'));
+                const defaultPixBtn = document.getElementById('methodPixBtn');
+                if(defaultPixBtn) defaultPixBtn.classList.add('selected');
+                const defaultPixPanel = document.getElementById('panel-pix');
+                if(defaultPixPanel) defaultPixPanel.classList.add('active');
+
+                if(checkoutSidebar) checkoutSidebar.classList.add('active');
+                if(checkoutOverlay) checkoutOverlay.classList.add('active');
+                calculateCheckoutTotal();
+            });
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'cartItems') {
+                calculateCartTotalOnly();
+                if(cartSidebar && cartSidebar.classList.contains('active')) renderCartItems();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCalendar();
+            calculateCartTotalOnly();
+        });
+    </script>
+</body>
+</html>

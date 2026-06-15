@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Shop: Patas Unidas - Sobre Nós</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Menu Lateral */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background-color: #f8f9fa; 
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+            padding: 15px 10px;
+            z-index: 20;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .sidebar.collapsed {
+            width: 68px;
+        }
+
+        .sidebar-header {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            padding: 0 10px 0 5px; 
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .toggle-btn-sidebar {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex; 
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle-btn-sidebar:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-setas-img {
+            height: 26px;
+            width: 26px;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-setas-img.rotated {
+            transform: rotate(180deg);
+        }
+
+        .sidebar-animais-img {
+            height: 65px;
+            width: auto;  
+            object-fit: contain;
+            transition: opacity 0.2s, transform 0.2s;
+            opacity: 1;
+        }
+
+        .sidebar.collapsed .sidebar-animais-img {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .sidebar-menu li a {
+            color: #495057;
+            text-decoration: none;
+            font-size: 16px;
+            display: flex;
+            align-items: center; 
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .sidebar-menu li.active a {
+            background-color: rgba(0, 0, 0, 0.06);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+            color: #000000;
+        }
+
+        .sidebar-icon-img {
+            height: 32px;
+            width: 32px;
+            object-fit: contain;
+            margin-right: 18px;
+            min-width: 32px;
+        }
+
+        .remedios-icon {
+            height: 32px;
+            width: 32px;
+            min-width: 32px;
+            margin-right: 18px;
+            object-fit: contain;
+        }
+
+        .toy-icon {
+            height: 34px;
+            width: 34px;
+            min-width: 34px;
+            margin-right: 16px;
+            object-fit: contain;
+        }
+
+        .menu-text {
+            transition: opacity 0.2s;
+            opacity: 1;
+            font-weight: 500;
+        }
+
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 15px;
+        }
+
+        .footer-item {
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .footer-item:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+
+        /* Container Direito */
+        .right-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Navbar Superior */
+        .navbar {
+            height: 110px;
+            background-color: #f8f9fa; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            border-bottom: 1px solid #e9ecef;
+            z-index: 10;
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            justify-content: flex-start;
+            max-width: 450px; 
+        }
+
+        .search-bar input {
+            padding: 8px 24px;
+            border-radius: 25px;
+            border: 1px solid #ced4da;
+            background-color: white;
+            outline: none;
+            width: 100%;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px; 
+            flex: 1;
+            position: relative;
+        }
+
+        .profile-btn, .nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            transition: background-color 0.2s, transform 0.2s;
+            position: relative;
+        }
+
+        .profile-btn:hover, .nav-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: scale(1.05);
+        }
+
+        /* Menu Flutuante */
+        .notifications-popover {
+            position: absolute;
+            top: 90px;
+            right: 140px; 
+            width: 420px;
+            max-height: 520px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+            border: 1px solid #e9ecef;
+            padding: 24px;
+            display: none;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .notifications-popover.active {
+            display: block;
+            animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .popover-header {
+            font-size: 18px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .popover-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 15px 0 10px 0;
+        }
+
+        .notification-item {
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s;
+            margin-bottom: 8px;
+            background-color: #fdfdfd;
+            border: 1px solid #f3f4f6;
+        }
+
+        .notification-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .notification-item h4 {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .notification-item p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .tracking-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        
+        .status-sent { background-color: #e3f2fd; color: #0d47a1; } 
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #ff3b30;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f8f9fa;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .profile-avatar-top-img {
+            width: 40px;
+            height: 40px; 
+            object-fit: contain;
+        }
+
+        .nav-icon-img {
+            height: 40px;
+            width: 40px;  
+            object-fit: contain;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 50px;
+            background-color: #dee2e6;
+            margin: 0 10px;
+        }
+
+        .logo-container {
+            height: 110px;
+            width: 220px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        .logo-img {
+            width: 100%;
+            height: 100%; 
+            object-fit: contain;
+        }
+
+        /* Conteúdo Principal */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            background-color: #f4f6f9;
+            padding: 40px;
+            transition: background-color 0.3s ease;
+        }
+
+        .about-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .about-container h2 {
+            font-size: 26px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 700;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .about-text {
+            font-size: 16px;
+            color: #495057;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        /* Seção de Parcerias Lado a Lado */
+        .partners-section {
+            margin-top: 35px;
+        }
+
+        .partners-section h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .partner-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .partner-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            object-fit: cover;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+        .partner-info h4 {
+            font-size: 16px;
+            color: #222;
+            margin-bottom: 4px;
+        }
+
+        .partner-info p {
+            font-size: 13.5px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* Seção da Equipe em Círculo */
+        .team-section h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+
+        .team-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .team-img {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%; 
+            object-fit: cover;  
+            margin-bottom: 12px;
+            border: 3px solid rgba(0, 0, 0, 0.05);
+            background-color: #fafafa;
+            display: inline-block;
+        }
+
+        .team-card h4 {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        /* Overlays */
+        .global-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: none;
+        }
+        
+        /* Painéis Flutuantes Laterais */
+        .side-panel {
+            position: fixed;
+            top: 0; right: -420px; width: 420px; height: 100vh;
+            background: #ffffff;
+            box-shadow: -4px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .side-panel.active { right: 0; }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .panel-header h2 {
+            font-size: 22px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .close-panel-btn {
+            background: none;
+            border: none; font-size: 28px; cursor: pointer; color: #999;
+        }
+        
+        /* Layout Sacola */
+        .cart-content-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .cart-items-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Card de Produto Ajustado Lado a Lado */
+        .cart-product-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cart-left-block {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .cart-item-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #ffcc00;
+        }
+
+        .cart-product-img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            border: 1px solid #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .cart-product-details {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .cart-product-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            line-height: 1.3;
+        }
+
+        .cart-product-meta {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .cart-product-price {
+            font-size: 15px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 2px;
+        }
+
+        /* Controle de Quantidade Alinhado à Direita Extrema */
+        .cart-right-block {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .quantity-controller {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: #f1f3f5;
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .quantity-control-btn {
+            background: white;
+            border: 1px solid #dee2e6;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            color: #333;
+            transition: background 0.1s;
+        }
+
+        .quantity-control-btn:hover {
+            background: #e9ecef;
+        }
+
+        .quantity-display-value {
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 24px;
+            text-align: center;
+            color: #333;
+        }
+
+        .remove-item-text {
+            font-size: 12px;
+            color: #ff3b30;
+            cursor: pointer;
+            text-decoration: underline;
+            background: none;
+            border: none;
+        }
+
+        .cart-footer-summary {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            margin-top: 15px;
+            margin-bottom: 40px;
+        }
+
+        .total-price-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .total-price-value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .yellow-checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #ffcc00; 
+            color: #333;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+        }
+
+        .yellow-checkout-btn:hover {
+            background-color: #e6b800;
+        }
+
+        /* Cores de Configuração */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); gap: 12px;
+        }
+        
+        .color-opt {
+            padding: 15px 10px;
+            border: 1px solid #e2e8f0; border-radius: 10px;
+            cursor: pointer; font-weight: 500; text-align: center; font-size: 14px;
+        }
+
+        /* Fluxo Interno de Pagamento */
+        .internal-payment-section {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            justify-content: space-between;
+        }
+
+        .payment-options-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .payment-method-tab-btn {
+            flex: 1;
+            padding: 10px 2px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f8f9fa;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .payment-method-tab-btn.selected {
+            border-color: #ffcc00;
+            background: #fffdf3;
+            color: #000;
+        }
+
+        .payment-fields-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .form-sub-section {
+            display: none;
+        }
+
+        .form-sub-section.active {
+            display: block;
+        }
+
+        .form-input-box {
+            margin-bottom: 12px;
+        }
+
+        .form-input-box label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-input-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .box-info-placeholder {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px dashed #ccc;
+        }
+
+        .btn-back-to-products {
+            background: none;
+            border: none;
+            color: #0056b3;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: inline-block;
+            text-align: left;
+            width: max-content;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="toggle-btn-sidebar" id="toggleBtn" title="Menu">
+                <img src="setas.png" alt="Recolher Menu" class="btn-setas-img" id="setasImg">
+            </button>
+            <img src="animais.png" class="sidebar-animais-img" alt="Animais Patas Unidas">
+        </div>
+
+        <ul class="sidebar-menu">
+            <li>
+                <a href="menu.html">
+                    <img src="home.png" alt="Início" class="sidebar-icon-img">
+                    <span class="menu-text">Início</span>
+                </a>
+            </li>
+            <li>
+                <a href="racao.html">
+                    <img src="ração.png" alt="Ração" class="sidebar-icon-img">
+                    <span class="menu-text">Ração</span>
+                </a>
+            </li>
+            <li>
+                <a href="brinquedos.html">
+                    <img src="brinquedos.png" alt="Brinquedos" class="toy-icon">
+                    <span class="menu-text">Brinquedos</span>
+                </a>
+            </li>
+            <li>
+                <a href="agendamento.html">
+                    <img src="calendar.png" alt="Agendamento" class="sidebar-icon-img">
+                    <span class="menu-text">Agendamento</span>
+                </a>
+            </li>
+            <li>
+                <a href="doacoes.html">
+                    <img src="doações.png" alt="Doações" class="sidebar-icon-img">
+                    <span class="menu-text">Doações</span>
+                </a>
+            </li>
+            <li>
+                <a href="remedios.html">
+                    <img src="remedios.png" alt="Remédios" class="remedios-icon">
+                    <span class="menu-text">Remédios</span>
+                </a>
+            </li>
+            <li class="active">
+                <a href="sobre.html">
+                    <img src="infor.png" alt="Sobre nós" class="sidebar-icon-img">
+                    <span class="menu-text">Sobre nós</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="footer-item" title="Configurações" id="openConfigBtn">
+                <img src="config.png" alt="Configurações" class="sidebar-icon-img">
+                <span class="menu-text">Configurações</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="right-container">
+        
+        <nav class="navbar">
+            <div class="search-bar">
+                <input type="text" placeholder="Pesquisar...">
+            </div>
+            
+            <div class="nav-right">
+                <button class="profile-btn" title="Minha Conta">
+                    <img src="user.png" alt="Usuário" class="profile-avatar-top-img">
+                </button>
+                
+                <button class="nav-btn" title="Notificações" id="notificationBtn">
+                    <img src="sino.png" alt="Notificações" class="nav-icon-img">
+                </button>
+                
+                <div class="notifications-popover" id="notificationsPopover">
+                    <div class="popover-header">Notificações e Atualizações 🔔</div>
+                    <div class="popover-section-title">📦 Seus Pedidos</div>
+                    <div class="notification-item">
+                        <h4>Pedido #4829 - Ração Premium Golden</h4>
+                        <p>Sua compra foi aprovada e o produto já foi empacotado para o envio!</p>
+                        <span class="tracking-status status-sent">Preparando Envio</span>
+                    </div>
+                </div>
+
+                <button class="nav-btn" title="Carrinho de Compras" id="openCartBtn">
+                    <img src="carrinho.png" alt="Carrinho" class="nav-icon-img">
+                    <span class="cart-badge" id="navCartBadge" style="display: none;">0</span>
+                </button>
+                <div class="nav-divider"></div>
+                <div class="logo-container">
+                    <img src="logo.png" alt="Patas Unidas" class="logo-img">
+                </div>
+            </div>
+        </nav>
+
+        <main class="content" id="mainContent">
+            <div class="about-container">
+                <h2>Quem Somos</h2>
+                <p class="about-text">
+                    O projeto <strong>Patas Unidas</strong> nasceu diretamente no ambiente escolar como uma resposta ativa a um desafio social importante. 
+                    Durante as aulas da matéria de <strong>Administração</strong> na nossa escola, fomos propostos a desenvolver um projeto, site ou material 
+                    capaz de solucionar um problema real enfrentado na cidade de <strong>Hidrolândia, Ceará</strong>.
+                </p>
+                <p class="about-text">
+                    Ao avaliarmos as principais carências da nossa região, a questão do <strong>abandono de animais</strong> tocou profundamente a nossa equipe. 
+                    Sabíamos que precisávamos agir. Foi assim que idealizamos esta plataforma: um espaço seguro focado em conectar pessoas, incentivar 
+                    adoções conscientes, viabilizar agendamentos e centralizar doações para mitigar essa programação na cidade.
+                </p>
+
+                <div class="partners-section">
+                    <h3>Nossos Futuros Parceiros</h3>
+                    <div class="partners-grid">
+                        <div class="partner-card">
+                            <img src="image_bcb702.png" alt="Pet Center" class="partner-img">
+                            <div class="partner-info">
+                                <h4>Pet Center</h4>
+                                <p>Pet shop parceiro local de Hidrolândia, responsável por apoiar o fornecimento de suprimentos.</p>
+                            </div>
+                        </div>
+                        <div class="partner-card">
+                            <img src="quatropatas.png" alt="ONG Projeto Quatro Patas" class="partner-img">
+                            <div class="partner-info">
+                                <h4>Projeto Quatro Patas</h4>
+                                <p>ONG de proteção animal atuante em nossa cidade, auxiliando diretamente no resgate e adoções.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="team-section">
+                    <h3>Nossa Equipe</h3>
+                    <div class="team-grid">
+                        <div class="team-card">
+                            <img src="membro1.jpg" alt="Integrante 1" class="team-img">
+                            <h4>Integrante 1</h4>
+                        </div>
+                        <div class="team-card">
+                            <img src="membro2.jpg" alt="Integrante 2" class="team-img">
+                            <h4>Integrante 2</h4>
+                        </div>
+                        <div class="team-card">
+                            <img src="membro3.jpg" alt="Integrante 3" class="team-img">
+                            <h4>Integrante 3</h4>
+                        </div>
+                        <div class="team-card">
+                            <img src="membro4.jpg" alt="Integrante 4" class="team-img">
+                            <h4>Integrante 4</h4>
+                        </div>
+                        <div class="team-card">
+                            <img src="membro5.jpg" alt="Integrante 5" class="team-img">
+                            <h4>Integrante 5</h4>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div class="global-overlay" id="globalOverlay"></div>
+
+    <div class="side-panel" id="configPanel">
+        <div class="panel-header">
+            <h2>Configurações</h2>
+            <button class="close-panel-btn" id="closeConfigBtn">&times;</button>
+        </div>
+        <p style="font-size: 15px; color: #333; font-weight: 600; margin-bottom: 15px;">Cor do Plano de Fundo:</p>
+        <div class="color-grid">
+            <div class="color-opt" style="background: #f4f6f9;" onclick="applyBgColor('#f4f6f9')">Padrão</div>
+            <div class="color-opt" style="background: #ffffff;" onclick="applyBgColor('#ffffff')">Branco</div>
+        </div>
+    </div>
+
+    <div class="side-panel" id="cartPanel">
+        <div class="panel-header">
+            <h2 id="cartPanelTitle">Minha Sacola</h2>
+            <button class="close-panel-btn" id="closeCartBtn">&times;</button>
+        </div>
+        
+        <div class="cart-content-wrapper" id="flowCartProducts">
+            <div class="cart-items-scroll" id="cartItemsContainer"></div>
+            
+            <div class="cart-footer-summary">
+                <div class="total-price-container">
+                    <span>Total selecionado:</span>
+                    <span class="total-price-value" id="cartTotalValue">R$ 0,00</span>
+                </div>
+                <button class="yellow-checkout-btn" id="goToPaymentBtn">Finalizar Compra</button>
+            </div>
+        </div>
+
+        <div class="internal-payment-section" id="flowPaymentFields">
+            <button class="btn-back-to-products" id="btnBackToCartProducts">← Voltar para os produtos</button>
+            
+            <div class="payment-options-row">
+                <button class="payment-method-tab-btn selected" id="tabCardBtn">Cartão</button>
+                <button class="payment-method-tab-btn" id="tabPixBtn">Pix</button>
+                <button class="payment-method-tab-btn" id="tabBoletoBtn">Boleto</button>
+            </div>
+
+            <div class="payment-fields-scroll">
+                <div class="form-sub-section active" id="subSectionCard">
+                    <div class="form-input-box">
+                        <label>Número do Cartão</label>
+                        <input type="text" placeholder="0000 0000 0000 0000">
+                    </div>
+                    <div class="form-input-box">
+                        <label>Nome do Titular</label>
+                        <input type="text" placeholder="Como impresso no cartão">
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="form-input-box" style="flex: 1;">
+                            <label>Validade</label>
+                            <input type="text" placeholder="MM/AA">
+                        </div>
+                        <div class="form-input-box" style="flex: 1;">
+                            <label>CVC</label>
+                            <input type="text" placeholder="123">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-sub-section" id="subSectionPix">
+                    <div class="box-info-placeholder">
+                        <p style="font-size: 14px; color:#333; margin-bottom:10px; font-weight:600;">Código Copie e Cole Pix:</p>
+                        <input type="text" value="00020126580014BR.GOV.BCB.PIX..." readonly style="text-align:center; width:100%; padding:8px; margin-bottom:5px;">
+                    </div>
+                </div>
+
+                <div class="form-sub-section" id="subSectionBoleto">
+                    <div class="box-info-placeholder">
+                        <p style="font-size: 14px; color:#333; margin-bottom:10px; font-weight:600;">Código de Barras do Boleto:</p>
+                        <input type="text" value="34191.79001 01043.513184 91020..." readonly style="text-align:center; width:100%; padding:8px; margin-bottom:5px;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-footer-summary" style="margin-bottom: 20px;">
+                <button class="yellow-checkout-btn" style="background-color: #28a745; color: white;" id="executePaymentFinalBtn">Confirmar Pagamento</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu Lateral
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const setasImg = document.getElementById('setasImg');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            setasImg.classList.toggle('rotated');
+        });
+
+        // Notificações Popover
+        const notificationBtn = document.getElementById('notificationBtn');
+        const notificationsPopover = document.getElementById('notificationsPopover');
+
+        notificationBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notificationsPopover.classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!notificationsPopover.contains(e.target) && e.target !== notificationBtn) {
+                notificationsPopover.classList.remove('active');
+            }
+        });
+
+        // Modais Gerais
+        const globalOverlay = document.getElementById('globalOverlay');
+        const configPanel = document.getElementById('configPanel');
+        const cartPanel = document.getElementById('cartPanel');
+        const openConfigBtn = document.getElementById('openConfigBtn');
+        const closeConfigBtn = document.getElementById('closeConfigBtn');
+        const openCartBtn = document.getElementById('openCartBtn');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const mainContent = document.getElementById('mainContent');
+
+        // Fluxos de Abas da Sacola
+        const flowCartProducts = document.getElementById('flowCartProducts');
+        const flowPaymentFields = document.getElementById('flowPaymentFields');
+        const cartPanelTitle = document.getElementById('cartPanelTitle');
+        const goToPaymentBtn = document.getElementById('goToPaymentBtn');
+        const btnBackToCartProducts = document.getElementById('btnBackToCartProducts');
+
+        openConfigBtn.addEventListener('click', () => {
+            configPanel.classList.add('active');
+            globalOverlay.style.display = 'block';
+        });
+
+        openCartBtn.addEventListener('click', () => {
+            cartPanel.classList.add('active');
+            globalOverlay.style.display = 'block';
+            flowCartProducts.style.display = 'flex';
+            flowPaymentFields.style.display = 'none';
+            cartPanelTitle.textContent = "Minha Sacola";
+            renderGlobalCart(); 
+        });
+
+        goToPaymentBtn.addEventListener('click', () => {
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let anyChecked = cart.some(item => item.checked !== false);
+            
+            if (!anyChecked || cart.length === 0) {
+                alert('Por favor, selecione ao menos um produto para finalizar.');
+                return;
+            }
+            flowCartProducts.style.display = 'none';
+            flowPaymentFields.style.display = 'flex';
+            cartPanelTitle.textContent = "Forma de Pagamento";
+        });
+
+        btnBackToCartProducts.addEventListener('click', () => {
+            flowPaymentFields.style.display = 'none';
+            flowCartProducts.style.display = 'flex';
+            cartPanelTitle.textContent = "Minha Sacola";
+        });
+
+        const closeAll = () => {
+            configPanel.classList.remove('active');
+            cartPanel.classList.remove('active');
+            globalOverlay.style.display = 'none';
+        };
+
+        closeConfigBtn.addEventListener('click', closeAll);
+        closeCartBtn.addEventListener('click', closeAll);
+        globalOverlay.addEventListener('click', closeAll);
+
+        // Abas do Pagamento
+        const tabCardBtn = document.getElementById('tabCardBtn');
+        const tabPixBtn = document.getElementById('tabPixBtn');
+        const tabBoletoBtn = document.getElementById('tabBoletoBtn');
+        const subSectionCard = document.getElementById('subSectionCard');
+        const subSectionPix = document.getElementById('subSectionPix');
+        const subSectionBoleto = document.getElementById('subSectionBoleto');
+
+        function selectSubPayment(btn, section) {
+            [tabCardBtn, tabPixBtn, tabBoletoBtn].forEach(b => b.classList.remove('selected'));
+            [subSectionCard, subSectionPix, subSectionBoleto].forEach(s => s.classList.remove('active'));
+            btn.classList.add('selected');
+            section.classList.add('active');
+        }
+
+        tabCardBtn.addEventListener('click', () => selectSubPayment(tabCardBtn, subSectionCard));
+        tabPixBtn.addEventListener('click', () => selectSubPayment(tabPixBtn, subSectionPix));
+        tabBoletoBtn.addEventListener('click', () => selectSubPayment(tabBoletoBtn, subSectionBoleto));
+
+        document.getElementById('executePaymentFinalBtn').addEventListener('click', () => {
+            alert('Compra efetuada com sucesso!');
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let remainingCart = cart.filter(item => item.checked === false);
+            localStorage.setItem('cartItems', JSON.stringify(remainingCart));
+            closeAll();
+            renderGlobalCart();
+        });
+
+        function applyBgColor(color) {
+            mainContent.style.backgroundColor = color;
+            localStorage.setItem('selectedBgColor', color);
+        }
+
+        // Renderizador da Sacola com Botões Lado a Lado Ajustados à Direita Extrema
+        function renderGlobalCart() {
+            const container = document.getElementById('cartItemsContainer');
+            const totalValueSpan = document.getElementById('cartTotalValue');
+            const badge = document.getElementById('navCartBadge');
+
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+
+            let totalItemsCount = 0;
+            cart.forEach(item => {
+                totalItemsCount += Number(item.quantity || 1);
+            });
+
+            if (totalItemsCount > 0) {
+                badge.textContent = totalItemsCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="color:#777; text-align:center; margin-top:30px;">Seu carrinho está vazio no momento.</p>';
+                totalValueSpan.textContent = 'R$ 0,00';
+                return;
+            }
+
+            container.innerHTML = '';
+
+            cart.forEach((item, index) => {
+                let quantity = Number(item.quantity || 1);
+                let productName = item.title || item.nome || item.name || 'Produto';
+                
+                let rawPrice = item.price;
+                if (typeof rawPrice === 'string') {
+                    rawPrice = parseFloat(rawPrice.replace('R$', '').replace(/\./g, '').replace(',', '.').trim());
+                }
+                let finalItemPrice = rawPrice * quantity;
+                item.processedPrice = finalItemPrice;
+
+                if (item.checked === undefined) item.checked = true;
+
+                const productRow = document.createElement('div');
+                productRow.className = 'cart-product-row';
+                productRow.innerHTML = `
+                    <div class="cart-left-block">
+                        <input type="checkbox" class="cart-item-checkbox" data-index="${index}" ${item.checked ? 'checked' : ''}>
+                        <img src="${item.img || 'produto1R.png'}" class="cart-product-img" alt="${productName}">
+                        <div class="cart-product-details">
+                            <div class="cart-product-title">${productName}</div>
+                            <div class="cart-product-meta">Variação: ${item.kg || 'N/A'}</div>
+                            <div class="cart-product-price">R$ ${finalItemPrice.toFixed(2).replace('.', ',')}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="cart-right-block">
+                        <div class="quantity-controller">
+                            <button class="quantity-control-btn" onclick="changeQuantityValue(${index}, -1)">-</button>
+                            <span class="quantity-display-value">${quantity}</span>
+                            <button class="quantity-control-btn" onclick="changeQuantityValue(${index}, 1)">+</button>
+                        </div>
+                        <button class="remove-item-text" onclick="removeGlobalCartItem(${index})">Remover</button>
+                    </div>
+                `;
+                container.appendChild(productRow);
+            });
+
+            const checkboxes = container.querySelectorAll('.cart-item-checkbox');
+            checkboxes.forEach(chk => {
+                chk.addEventListener('change', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    cart[idx].checked = e.target.checked;
+                    localStorage.setItem('cartItems', JSON.stringify(cart));
+                    calculateCartTotal(cart);
+                });
+            });
+
+            calculateCartTotal(cart);
+        }
+
+        window.changeQuantityValue = function(index, change) {
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let currentQty = Number(cart[index].quantity || 1);
+            let newQty = currentQty + change;
+            
+            if (newQty <= 0) {
+                cart.splice(index, 1);
+            } else {
+                cart[index].quantity = newQty;
+            }
+            
+            localStorage.setItem('cartItems', JSON.stringify(cart));
+            renderGlobalCart();
+        }
+
+        function calculateCartTotal(cart) {
+            const totalValueSpan = document.getElementById('cartTotalValue');
+            let totalGeneralPrice = 0;
+
+            cart.forEach(item => {
+                if (item.checked !== false) {
+                    totalGeneralPrice += item.processedPrice || 0;
+                }
+            });
+
+            totalValueSpan.textContent = `R$ ${totalGeneralPrice.toFixed(2).replace('.', ',')}`;
+        }
+
+        window.removeGlobalCartItem = function(index) {
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cartItems', JSON.stringify(cart));
+            renderGlobalCart();
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'cartItems') {
+                renderGlobalCart();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedColor = localStorage.getItem('selectedBgColor');
+            if (savedColor) applyBgColor(savedColor);
+            renderGlobalCart(); 
+        });
+    </script>
+</body>
+</html>

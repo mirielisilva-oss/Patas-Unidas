@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Shop: Patas Unidas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Menu Lateral */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background-color: #f8f9fa; 
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+            padding: 15px 10px;
+            z-index: 20;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .sidebar.collapsed {
+            width: 68px;
+        }
+
+        .sidebar-header {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            padding: 0 10px 0 5px; 
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .toggle-btn-sidebar {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex; 
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle-btn-sidebar:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-setas-img {
+            height: 26px;
+            width: 26px;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-setas-img.rotated {
+            transform: rotate(180deg);
+        }
+
+        .sidebar-animais-img {
+            height: 65px;
+            width: auto;  
+            object-fit: contain;
+            transition: opacity 0.2s, transform 0.2s;
+            opacity: 1;
+        }
+
+        .sidebar.collapsed .sidebar-animais-img {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .sidebar-menu li a {
+            color: #495057;
+            text-decoration: none;
+            font-size: 16px;
+            display: flex;
+            align-items: center; 
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .sidebar-menu li.active a {
+            background-color: rgba(0, 0, 0, 0.06);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+            color: #000000;
+        }
+
+        .sidebar-icon-img {
+            height: 32px;
+            width: 32px;
+            object-fit: contain;
+            margin-right: 18px;
+            min-width: 32px;
+        }
+
+        .toy-icon {
+            height: 34px;
+            width: 34px;
+            min-width: 34px;
+            margin-right: 16px;
+            object-fit: contain;
+        }
+
+        .menu-text {
+            transition: opacity 0.2s;
+            opacity: 1;
+            font-weight: 500;
+        }
+
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 15px;
+        }
+
+        .footer-item {
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .footer-item:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+
+        /* Container Direito */
+        .right-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Navbar Superior */
+        .navbar {
+            height: 110px;
+            background-color: #f8f9fa; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            border-bottom: 1px solid #e9ecef;
+            z-index: 10;
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            justify-content: flex-start;
+            max-width: 450px; 
+            position: relative;
+        }
+
+        .search-bar input {
+            padding: 8px 24px;
+            border-radius: 25px;
+            border: 1px solid #ced4da;
+            background-color: white;
+            outline: none;
+            width: 100%;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px; 
+            flex: 1;
+            position: relative;
+        }
+
+        .profile-btn, .nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            transition: background-color 0.2s, transform 0.2s;
+            position: relative;
+        }
+
+        .profile-btn:hover, .nav-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: scale(1.05);
+        }
+
+        /* Menu Flutuante de Notificações */
+        .notifications-popover {
+            position: absolute;
+            top: 90px;
+            right: 140px; 
+            width: 420px;
+            max-height: 520px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+            border: 1px solid #e9ecef;
+            padding: 24px;
+            display: none;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .notifications-popover.active {
+            display: block;
+            animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .popover-header {
+            font-size: 18px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification-item {
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s;
+            margin-bottom: 8px;
+            background-color: #fdfdfd;
+            border: 1px solid #f3f4f6;
+        }
+
+        .notification-item h4 {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .notification-item p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .tracking-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        
+        .status-sent { background-color: #e3f2fd; color: #0d47a1; } 
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #ff3b30;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f8f9fa;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .profile-avatar-top-img {
+            width: 40px;
+            height: 40px; 
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .nav-icon-img {
+            height: 40px;
+            width: 40px;  
+            object-fit: contain;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 50px;
+            background-color: #dee2e6;
+            margin: 0 10px;
+        }
+
+        .logo-container {
+            height: 110px;
+            width: 220px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        .logo-img {
+            width: 100%;
+            height: 100%; 
+            object-fit: contain;
+        }
+
+        /* Conteúdo Principal */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            background-color: #f4f6f9;
+            padding: 40px;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Carrossel */
+        .carousel-container {
+            width: 100%;
+            height: 320px; 
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            margin-bottom: 45px;
+        }
+
+        .carousel-track {
+            display: flex;
+            width: 200%; 
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .carousel-slide {
+            width: 50%;
+            height: 100%;
+            position: relative;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill; 
+            border-radius: 24px;
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%; transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.85);
+            border: none; width: 44px; height: 44px;
+            border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 18px; font-weight: bold; color: #333;
+            z-index: 5;
+            transition: background 0.2s;
+        }
+
+        .carousel-arrow:hover { background: white; }
+        .arrow-left { left: 20px; }
+        .arrow-right { right: 20px; }
+
+        .section-title-main {
+            font-size: 22px;
+            color: #222;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        /* Grid de Curiosidades */
+        .curiosities-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .curiosity-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid #e9ecef;
+        }
+
+        .curiosity-card h4 {
+            font-size: 17px;
+            color: #111;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .curiosity-card p {
+            font-size: 14.5px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* Overlays e Painéis */
+        .global-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: none;
+        }
+        
+        /* Painel Lateral (Carrinho / Checkout) */
+        .side-panel {
+            position: fixed;
+            top: 0; right: -420px; width: 420px; height: 100vh;
+            background: #ffffff;
+            box-shadow: -4px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .side-panel.active { right: 0; }
+
+        /* Modal Central Flutuante do Perfil */
+        .center-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 520px;
+            max-width: 95%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            z-index: 1010;
+            padding: 30px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .center-modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            color: #1a202c;
+            font-weight: 700;
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .close-panel-btn {
+            background: none;
+            border: none; font-size: 28px; cursor: pointer; color: #999;
+        }
+
+        /* Botões Amarelos */
+        .yellow-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #ffcc00; 
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            color: #1a202c;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 15px;
+        }
+
+        .yellow-btn:hover {
+            background-color: #e6b800;
+            transform: scale(1.01);
+        }
+
+        /* Inputs de Formulários */
+        .form-input-box {
+            margin-bottom: 14px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .form-input-box label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-input-box input, .form-input-box select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #cbd5e0;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            background-color: white;
+            transition: border-color 0.2s;
+        }
+
+        .form-input-box input:focus, .form-input-box select:focus {
+            border-color: #ffcc00;
+        }
+
+        /* Foto de Perfil */
+        .avatar-container-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .profile-large-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ffcc00;
+            cursor: pointer;
+        }
+
+        .change-avatar-hint {
+            font-size: 11px;
+            color: #718096;
+            margin-top: 4px;
+            cursor: pointer;
+        }
+
+        .avatar-options-box {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #e2e2e2;
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .avatar-options-box.active { display: block; }
+
+        .avatar-preset-list {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .avatar-preset-item {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        /* Estilo Google Login */
+        .google-login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: white;
+            border: 1px solid #cbd5e0;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .modal-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #a0aec0;
+            font-size: 12px;
+            margin: 15px 0;
+        }
+
+        .modal-divider::before, .modal-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-divider:not(:empty)::before { margin-right: .25em; }
+        .modal-divider:not(:empty)::after { margin-left: .25em; }
+
+        /* Blocos Alternáveis das Abas de Pagamento */
+        .payment-method-block {
+            display: none;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #edf2f7;
+            margin-top: 10px;
+        }
+
+        .payment-method-block.active {
+            display: block;
+        }
+
+        .qr-code-placeholder {
+            width: 130px;
+            height: 130px;
+            background-color: #2d3748;
+            margin: 10px auto;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="toggle-btn-sidebar" id="toggleBtn" title="Menu">
+                <img src="setas.png" alt="Recolher Menu" class="btn-setas-img" id="setasImg">
+            </button>
+            <img src="animais.png" class="sidebar-animais-img" alt="Animais Patas Unidas">
+        </div>
+        <ul class="sidebar-menu">
+            <li class="active" id="menuHomeTab">
+                <a href="#">
+                    <img src="home.png" alt="Início" class="sidebar-icon-img">
+                    <span class="menu-text">Início</span>
+                </a>
+            </li>
+            <li>
+                <a href="racao.html">
+                    <img src="ração.png" alt="Ração" class="sidebar-icon-img">
+                    <span class="menu-text">Ração</span>
+                </a>
+            </li>
+            <li>
+                <a href="brinquedos.html">
+                    <img src="brinquedos.png" alt="Brinquedos" class="toy-icon">
+                    <span class="menu-text">Brinquedos</span>
+                </a>
+            </li>
+            <li>
+                <a href="agendamento.html">
+                    <img src="calendar.png" alt="Agendamento" class="sidebar-icon-img">
+                    <span class="menu-text">Agendamento</span>
+                </a>
+            </li>
+            <li>
+                <a href="doacoes.html">
+                    <img src="doações.png" alt="Doações" class="sidebar-icon-img">
+                    <span class="menu-text">Doações</span>
+                </a>
+            </li>
+            <li>
+                <a href="sobre.html">
+                    <img src="infor.png" alt="Sobre nós" class="sidebar-icon-img">
+                    <span class="menu-text">Sobre nós</span>
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="footer-item" id="configMenuBtn" style="position: relative;">
+                <img src="config.png" class="sidebar-icon-img">
+                <span class="menu-text">Configurações</span>
+                <div id="colorMenu" style="display: none; position: absolute; bottom: 50px; left: 10px; background: white; border: 1px solid #cbd5e0; padding: 10px; border-radius: 8px; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 999;">
+                    <div onclick="mudarCor('#f4f6f9', '#f8f9fa')" style="width: 25px; height: 25px; background: #f4f6f9; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;"></div>
+                    <div onclick="mudarCor('#ebf8ff', '#ebf8ff')" style="width: 25px; height: 25px; background: #165c81; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;"></div>
+                    <div onclick="mudarCor('#f0fdf4', '#f0fdf4')" style="width: 25px; height: 25px; background: #f0fdf4; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;"></div>
+                    <div onclick="mudarCor('#1a202c', '#2d3748')" style="width: 25px; height: 25px; background: #1a202c; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="right-container">
+        <nav class="navbar">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Pesquisar...">
+            </div>
+            <div class="nav-right">
+                <button class="profile-btn" title="Minha Conta" id="navProfileBtn" onclick="openProfileModal()">
+                    <img src="user.png" alt="Usuário" class="profile-avatar-top-img">
+                </button>
+                <button class="nav-btn" title="Notificações" id="notificationBtn">
+                    <img src="sino.png" alt="Notificações" class="nav-icon-img">
+                </button>
+                <div class="notifications-popover" id="notificationsPopover">
+                    <div class="popover-header">Notificações 🔔</div>
+                    <div class="notification-item">
+                        <h4>Pedido #4829 - Processado</h4>
+                        <span class="tracking-status status-sent">Preparando Envio</span>
+                    </div>
+                </div>
+                
+                <button class="nav-btn" title="Carrinho de Compras" id="openCartBtn" onclick="openCartPanel()">
+                    <img src="carrinho.png" alt="Carrinho" class="nav-icon-img">
+                    <span class="cart-badge" id="navCartBadge" style="display: none;">0</span>
+                </button>
+                
+                <div class="nav-divider"></div>
+                <div class="logo-container">
+                    <img src="logo.png" alt="Patas Unidas" class="logo-img">
+                </div>
+            </div>
+        </nav>
+
+        <main class="content" id="mainContent">
+            <div id="dashboardView">
+                <div class="carousel-container">
+                    <div class="carousel-track" id="carouselTrack">
+                        <div class="carousel-slide"><img src="Anuncio1.png" alt="Anúncio 1"></div>
+                        <div class="carousel-slide"><img src="anuncio2.png" alt="Anúncio 2"></div>
+                    </div>
+                    <button class="carousel-arrow arrow-left" id="prevBtn">&#10094;</button>
+                    <button class="carousel-arrow arrow-right" id="nextBtn">&#10095;</button>
+                </div>
+                
+                <h3 class="section-title-main">💡 Curiosidades sobre o mundo Pet</h3>
+                <div class="curiosities-grid">
+                    <div class="curiosity-card">
+                        <h4>Olfato Extraordinário 🐶</h4>
+                        <p>O olfato dos cachorros é até 100 mil vezes mais potente do que o dos seres humanos. Eles conseguem identificar caminhos e sentimentos apenas pelo cheiro!</p>
+                    </div>
+                    <div class="curiosity-card">
+                        <h4>O Ronrom dos Gatos 🐱</h4>
+                        <p>Além de demonstrar felicidade, o ronronar dos felinos emite vibrações em uma frequência que ajuda na recuperação do corpo e acalma os batimentos.</p>
+                    </div>
+                    <div class="curiosity-card">
+                        <h4>Comunicação Canina 🐕</h4>
+                        <p>Os cães não balançam o rabo apenas quando estão felizes. O movimento para a direita indica alegria, enquanto para a esquerda pode sinalizar ansiedade ou cautela.</p>
+                    </div>
+                    <div class="curiosity-card">
+                        <h4>Visão Noturna dos Felinos 🐈</h4>
+                        <p>Os gatos conseguem enxergar perfeitamente em ambientes com apenas um sexto da luz que nós precisaríamos, graças a uma membrana reflexiva nos olhos.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="global-overlay" id="globalOverlay"></div>
+
+    <div class="side-panel" id="cartSidePanel">
+        <div id="cartPanelStep1">
+            <div class="panel-header">
+                <h3>Seu Carrinho</h3>
+                <button class="close-panel-btn" onclick="closeCartPanel()">&times;</button>
+            </div>
+            <div class="cart-content-wrapper">
+                <div style="padding: 20px 0; color:#718096; text-align: center;">
+                    Itens selecionados aparecem aqui.
+                </div>
+                <button class="yellow-btn" onclick="goToCheckoutStep()">Finalizar Compra</button>
+            </div>
+        </div>
+
+        <div id="cartPanelStep2" style="display: none;">
+            <div class="panel-header">
+                <button style="background:none; border:none; font-size:18px; cursor:pointer;" onclick="goToCartStep()">⬅ Voltar</button>
+                <h3>Finalizar Compra</h3>
+                <button class="close-panel-btn" onclick="closeCartPanel()">&times;</button>
+            </div>
+            
+            <div class="form-input-box">
+                <label>Endereço de Entrega</label>
+                <input type="text" id="checkoutAddress" placeholder="Rua, número, bairro">
+            </div>
+            <div class="form-input-box">
+                <label>Cidade / Estado</label>
+                <input type="text" id="checkoutCity" placeholder="Ex: São Paulo - SP">
+            </div>
+
+            <div class="form-input-box">
+                <label>Método de Pagamento</label>
+                <select id="paymentMethodSelect" onchange="togglePaymentFields()">
+                    <option value="card">Cartão de Crédito</option>
+                    <option value="pix">Pix (Aprovação Instantânea)</option>
+                    <option value="boleto">Boleto Bancário</option>
+                </select>
+            </div>
+
+            <div id="paymentBlockCard" class="payment-method-block active">
+                <div class="form-input-box">
+                    <label>Número do Cartão</label>
+                    <input type="text" placeholder="0000 0000 0000 0000">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="form-input-box" style="flex: 1;">
+                        <label>Validade</label>
+                        <input type="text" placeholder="MM/AA">
+                    </div>
+                    <div class="form-input-box" style="flex: 1;">
+                        <label>CVV</label>
+                        <input type="text" placeholder="000">
+                    </div>
+                </div>
+            </div>
+
+            <div id="paymentBlockPix" class="payment-method-block">
+                <p style="font-size: 13px; color:#4a5568;">Escaneie o QR Code abaixo no app do seu banco:</p>
+                <div class="qr-code-placeholder">QR CODE PIX SIMULADO</div>
+                <button class="yellow-btn" style="margin-top:5px; padding:8px; font-size:13px;" onclick="alert('Código Copiado!')">Copiar Código Pix</button>
+            </div>
+
+            <div id="paymentBlockBoleto" class="payment-method-block">
+                <p style="font-size: 13px; color:#4a5568;">O boleto será gerado e enviado para o seu e-mail cadastrado após a conclusão.</p>
+                <p style="font-size: 12px; color:#718096; margin-top:5px;">Compensação em até 3 dias úteis.</p>
+            </div>
+
+            <button class="yellow-btn" style="background-color: #34a853; color: white;" onclick="confirmPurchase()">Concluir Pedido</button>
+        </div>
+    </div>
+
+    <div class="center-modal" id="profileCentralModal">
+        <div class="modal-header">
+            <h2>Meu Perfil</h2>
+            <button class="close-panel-btn" id="closeProfileModalBtn">&times;</button>
+        </div>
+        <button class="google-login-btn" onclick="alert('Conectando ao Google...')">Entrar com o Google</button>
+        <div class="modal-divider">ou dados manuais</div>
+        
+        <div class="avatar-container-wrapper">
+            <img src="user.png" class="profile-large-avatar" id="modalProfileAvatar" alt="Avatar" onclick="toggleAvatarOptions()">
+            <span class="change-avatar-hint" onclick="toggleAvatarOptions()">Clique na foto para alterar</span>
+            <div class="avatar-options-box" id="avatarOptionsBox">
+                <div class="avatar-preset-list">
+                    <div class="avatar-preset-item" onclick="changeAvatarPreset('🐶')">🐶</div>
+                    <div class="avatar-preset-item" onclick="changeAvatarPreset('🐱')">🐱</div>
+                    <div class="avatar-preset-item" onclick="changeAvatarPreset('👤')">👤</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-input-box">
+            <label for="profileName">Nome Completo</label>
+            <input type="text" id="profileName" placeholder="Digite seu nome completo">
+        </div>
+        <div class="form-input-box">
+            <label for="profileEmail">E-mail</label>
+            <input type="email" id="profileEmail" placeholder="Digite seu e-mail">
+        </div>
+        <div class="form-input-box">
+            <label for="profilePhone">Número de Telefone</label>
+            <input type="tel" id="profilePhone" placeholder="(00) 00000-0000">
+        </div>
+
+        <button class="yellow-btn" onclick="saveProfileData()">Salvar Informações</button>
+    </div>
+
+    <script>
+        // --- GERENCIAMENTO DO CARRINHO E CHECKOUT ---
+        function openCartPanel() {
+            document.getElementById('cartSidePanel').classList.add('active');
+            document.getElementById('globalOverlay').style.display = 'block';
+            goToCartStep(); // Garante que abre na visualização dos itens primeiro
+        }
+
+        function closeCartPanel() {
+            document.getElementById('cartSidePanel').classList.remove('active');
+            document.getElementById('globalOverlay').style.display = 'none';
+        }
+
+        function goToCheckoutStep() {
+            document.getElementById('cartPanelStep1').style.display = 'none';
+            document.getElementById('cartPanelStep2').style.display = 'block';
+        }
+
+        function goToCartStep() {
+            document.getElementById('cartPanelStep2').style.display = 'none';
+            document.getElementById('cartPanelStep1').style.display = 'block';
+        }
+
+        // Alterna os campos visíveis baseados na seleção do pagamento
+        function togglePaymentFields() {
+            const method = document.getElementById('paymentMethodSelect').value;
+            document.getElementById('paymentBlockCard').classList.remove('active');
+            document.getElementById('paymentBlockPix').classList.remove('active');
+            document.getElementById('paymentBlockBoleto').classList.remove('active');
+
+            if (method === 'card') document.getElementById('paymentBlockCard').classList.add('active');
+            if (method === 'pix') document.getElementById('paymentBlockPix').classList.add('active');
+            if (method === 'boleto') document.getElementById('paymentBlockBoleto').classList.add('active');
+        }
+
+        function confirmPurchase() {
+            const address = document.getElementById('checkoutAddress').value;
+            if(!address) {
+                alert('Por favor, preencha o endereço de entrega!');
+                return;
+            }
+            alert('Pedido realizado com sucesso! Obrigado por comprar na Patas Unidas.');
+            closeCartPanel();
+        }
+
+        // --- CONTROLE DO PERFIL CENTRAL ---
+        function openProfileModal() {
+            document.getElementById('profileCentralModal').classList.add('active');
+            document.getElementById('globalOverlay').style.display = 'block';
+        }
+
+        document.getElementById('closeProfileModalBtn').addEventListener('click', function() {
+            document.getElementById('profileCentralModal').classList.remove('active');
+            document.getElementById('globalOverlay').style.display = 'none';
+        });
+
+        function saveProfileData() {
+            const name = document.getElementById('profileName').value;
+            alert('Informações de ' + (name || 'Usuário') + ' salvas com sucesso!');
+            document.getElementById('profileCentralModal').classList.remove('active');
+            document.getElementById('globalOverlay').style.display = 'none';
+        }
+
+        // Fechar tudo ao clicar fora
+        document.getElementById('globalOverlay').addEventListener('click', function() {
+            document.getElementById('profileCentralModal').classList.remove('active');
+            closeCartPanel();
+        });
+
+        // --- OUTRAS LOGICAS DO CARROSSEL E COMPONENTES ---
+        const track = document.getElementById('carouselTrack');
+        let currentSlide = 0;
+        if(document.getElementById('nextBtn')) {
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                currentSlide = (currentSlide + 1) % 2;
+                if(track) track.style.transform = `translateX(-${currentSlide * 50}%)`;
+            });
+        }
+        if(document.getElementById('prevBtn')) {
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                currentSlide = (currentSlide - 1 + 2) % 2;
+                if(track) track.style.transform = `translateX(-${currentSlide * 50}%)`;
+            });
+        }
+
+        if(document.getElementById('toggleBtn')) {
+            document.getElementById('toggleBtn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('collapsed');
+                document.getElementById('setasImg').classList.toggle('rotated');
+            });
+        }
+
+        if(document.getElementById('notificationBtn')) {
+            document.getElementById('notificationBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.getElementById('notificationsPopover').classList.toggle('active');
+            });
+        }
+        document.addEventListener('click', (e) => {
+            const popover = document.getElementById('notificationsPopover');
+            if(popover && !popover.contains(e.target) && e.target !== document.getElementById('notificationBtn')) {
+                popover.classList.remove('active');
+            }
+        });
+
+        function toggleAvatarOptions() {
+            document.getElementById('avatarOptionsBox').classList.toggle('active');
+        }
+        function changeAvatarPreset(emoji) {
+            alert('Avatar alterado para ' + emoji);
+            document.getElementById('avatarOptionsBox').classList.remove('active');
+        }
+        function mudarCor(bgColor, sidebarColor) {
+            document.body.style.backgroundColor = bgColor;
+            if(document.getElementById('mainContent')) document.getElementById('mainContent').style.backgroundColor = bgColor;
+            if(document.getElementById('sidebar')) document.getElementById('sidebar').style.backgroundColor = sidebarColor;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patas Unidas - Brinquedos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Menu Lateral */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background-color: #f8f9fa; 
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+            padding: 15px 10px;
+            z-index: 20;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .sidebar.collapsed { width: 68px; }
+
+        .sidebar-header {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            padding: 0 10px 0 5px; 
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .toggle-btn-sidebar {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex; 
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle-btn-sidebar:hover { background-color: rgba(0, 0, 0, 0.05); }
+
+        .btn-setas-img {
+            height: 26px;
+            width: 26px;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-setas-img.rotated { transform: rotate(180deg); }
+
+        .sidebar-animais-img {
+            height: 65px;
+            width: auto;  
+            object-fit: contain;
+            transition: opacity 0.2s, transform 0.2s;
+            opacity: 1;
+        }
+
+        .sidebar.collapsed .sidebar-animais-img {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .sidebar-menu li a {
+            color: #495057;
+            text-decoration: none;
+            font-size: 16px;
+            display: flex;
+            align-items: center; 
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .sidebar-menu li.active a {
+            background-color: rgba(0, 0, 0, 0.06);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+            color: #000000;
+        }
+
+        .sidebar-icon-img {
+            height: 32px;
+            width: 32px;
+            object-fit: contain;
+            margin-right: 18px;
+            min-width: 32px;
+        }
+
+        .remedios-icon-img {
+            height: 36px;
+            width: 36px;
+            object-fit: contain;
+            margin-right: 14px;
+            min-width: 36px;
+        }
+
+        .toy-icon {
+            height: 34px;
+            width: 34px;
+            min-width: 34px;
+            margin-right: 16px;
+            object-fit: contain;
+        }
+
+        .menu-text {
+            transition: opacity 0.2s;
+            opacity: 1;
+            font-weight: 500;
+        }
+
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 15px;
+        }
+
+        .footer-item {
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .footer-item:hover { background-color: rgba(0, 0, 0, 0.04); }
+
+        /* Container da Direita */
+        .right-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .navbar {
+            height: 110px;
+            background-color: #f8f9fa; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            border-bottom: 1px solid #e9ecef;
+            z-index: 10;
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            justify-content: flex-start;
+            max-width: 450px; 
+        }
+
+        .search-bar input {
+            padding: 12px 24px;
+            border-radius: 25px;
+            border: 1px solid #ced4da;
+            background-color: white;
+            outline: none;
+            width: 100%;
+            font-size: 15px;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+
+        .search-bar input:focus {
+            border-color: #FFCC00;
+            box-shadow: 0 0 8px rgba(255, 204, 0, 0.2);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px; 
+            flex: 1;
+        }
+
+        .notification-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-btn, .nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+
+        .profile-btn:hover, .nav-btn:hover { background-color: rgba(0, 0, 0, 0.05); }
+
+        .profile-avatar-top-img, .nav-icon-img {
+            width: 40px;
+            height: 40px; 
+            object-fit: contain;
+        }
+
+        .cart-badge-nav {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background-color: #ff6b6b;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f8f9fa;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .cart-badge-nav.visible { opacity: 1; }
+
+        .nav-divider {
+            width: 1px;
+            height: 50px;
+            background-color: #dee2e6;
+            margin: 0 10px;
+        }
+
+        .logo-container {
+            height: 110px;
+            width: 220px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        .logo-img { width: 100%; height: 100%; object-fit: contain; }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            transition: background-color 0.3s ease;
+        }
+
+        .page-title {
+            font-size: 24px;
+            color: inherit; 
+            margin-bottom: 25px;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        /* Grid de Produtos Corrigido */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px;
+            padding-bottom: 20px;
+        }
+
+        /* Ajustado padding e flex para não cortar o conteúdo interno */
+        .product-card {
+            background-color: white;
+            border-radius: 14px;
+            padding: 16px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #eef1f4;
+            cursor: pointer;
+            min-height: 290px; /* Altura mínima garantida */
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .product-card.hidden { display: none !important; }
+
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: #ff6b6b;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 7px;
+            border-radius: 20px;
+            z-index: 2;
+        }
+
+        .product-image-container {
+            width: 100%;
+            height: 130px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .product-image { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        /* Ajustado fluxo interno das informações */
+        .product-info { 
+            display: flex;
+            flex-direction: column; 
+            gap: 4px;
+            position: relative;
+            padding-right: 35px;
+            flex-grow: 1;
+            justify-content: flex-end;
+        }
+
+        .product-brand {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #868e96;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        /* Removido o limite rígido de linhas ocultas para que todo o nome apareça */
+        .product-title {
+            font-size: 13px;
+            color: #212529;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 4px;
+            display: block; 
+        }
+
+        .price-container { margin-top: auto; display: flex; flex-direction: column; }
+        .old-price { font-size: 11px; color: #adb5bd; text-decoration: line-through; }
+        .current-price { font-size: 15px; color: #212529; font-weight: 700; }
+
+        .card-cart-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 34px;
+            height: 34px;
+            background-color: #f1f3f5;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .card-cart-btn:hover {
+            background-color: #FFCC00;
+            transform: scale(1.05);
+        }
+
+        .card-cart-btn-img { width: 16px; height: 16px; object-fit: contain; }
+
+        /* Modal Detalhes Genérico */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-container {
+            background-color: white;
+            width: 90%; max-width: 950px;
+            border-radius: 16px; display: flex; padding: 40px; position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal-container { transform: scale(1); }
+
+        .close-modal-btn {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: none; border: none; font-size: 24px; cursor: pointer; color: #868e96;
+        }
+
+        .modal-left { flex: 1.1; display: flex; align-items: center; justify-content: center; border-right: 1px solid #eee; padding-right: 30px; }
+        .modal-large-img { max-width: 100%; max-height: 400px; object-fit: contain; }
+
+        .modal-right { flex: 1; padding-left: 40px; display: flex; flex-direction: column; color: #212529; }
+        .modal-product-title { font-size: 22px; color: #1a1a1a; font-weight: 700; margin-bottom: 10px; }
+        .modal-product-prices { margin-bottom: 20px; height: 35px; display: flex; align-items: center; }
+        .modal-old-price { font-size: 15px; color: #adb5bd; text-decoration: line-through; margin-right: 10px; }
+        .modal-current-price { font-size: 26px; color: #ff6b6b; font-weight: 700; }
+        .modal-section-title { font-size: 14px; font-weight: 700; color: #495057; text-transform: uppercase; margin-top: 15px; margin-bottom: 10px; }
+        .modal-description { font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 20px; }
+
+        .kg-selector-container { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .kg-badge { border: 1px solid #ced4da; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #212529; background-color: #fff; }
+        .kg-badge.selected { background-color: #212529; color: white; border-color: #212529; }
+
+        .modal-add-btn { background-color: #0c3327; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; }
+        .modal-add-btn:hover { background-color: #124d3b; }
+
+        /* MODAL DO PERFIL */
+        .profile-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1050; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .profile-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .profile-modal-container {
+            background-color: white;
+            width: 100%; max-width: 430px;
+            border-radius: 16px; display: flex; flex-direction: column; align-items: center;
+            padding: 35px 28px; position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .profile-overlay.active .profile-modal-container { transform: scale(1); }
+        
+        .profile-close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            background: none; border: none; font-size: 26px; cursor: pointer; color: #868e96;
+            line-height: 1;
+        }
+
+        .google-login-btn {
+            background-color: #ffffff; border: 1px solid #dadce0; border-radius: 8px;
+            color: #3c4043; cursor: pointer; font-size: 14px; font-weight: 500; height: 44px;
+            display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+            box-shadow: 0 1px 2px rgba(60,64,67,0.1); transition: background-color 0.2s;
+            margin-top: 10px; margin-bottom: 20px;
+        }
+        .google-login-btn:hover { background-color: #f8f9fa; }
+        .google-icon-svg { width: 18px; height: 18px; }
+        
+        .profile-avatar-large-circle {
+            width: 100px; height: 100px; border-radius: 50%; background-color: #f1f3f5;
+            display: flex; align-items: center; justify-content: center; margin: 0 0 25px 0;
+            border: 2px solid #FFCC00; overflow: hidden; cursor: pointer; transition: transform 0.2s;
+        }
+        .profile-avatar-large-circle:hover { transform: scale(1.03); }
+        .profile-avatar-large-circle img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .profile-modal-fields { width: 100%; display: flex; flex-direction: column; gap: 14px; margin-bottom: 25px; }
+        .profile-input-field {
+            width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid #ced4da;
+            font-size: 14px; color: #333; background-color: #fff; outline: none;
+        }
+        .profile-input-field:focus { border-color: #FFCC00; }
+        
+        .profile-submit-btn {
+            background-color: #FFCC00; color: #212529; border: none; padding: 14px;
+            border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer;
+            width: 100%; transition: background 0.2s; text-align: center;
+        }
+        .profile-submit-btn:hover { background-color: #e6b800; }
+
+        /* MENU DE NOTIFICAÇÕES (Dropdown acoplado) */
+        .notification-dropdown {
+            position: absolute;
+            top: 65px; 
+            right: 0;
+            background-color: white;
+            width: 340px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border: 1px solid #e9ecef;
+            padding: 20px;
+            z-index: 100;
+            display: none; 
+            flex-direction: column;
+        }
+        .notification-dropdown.active { display: flex; }
+
+        .notification-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid #e9ecef;
+        }
+        .notification-header h2 { font-size: 16px; color: #212529; font-weight: 700; }
+        .close-notification-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #868e96; line-height: 1; }
+
+        .notification-body { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+        .notification-card {
+            background-color: #f8f9fa; border-left: 4px solid #FFCC00; padding: 10px 12px; border-radius: 6px;
+        }
+        .notification-card-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; color: #212529; }
+        .notification-card-desc { font-size: 12px; color: #666; line-height: 1.4; }
+
+        /* Abas Laterais Sacola / Checkout / Configurações */
+        .cart-sidebar-overlay, .checkout-sidebar-overlay, .config-sidebar-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            z-index: 1001; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .cart-sidebar-overlay.active, .checkout-sidebar-overlay.active, .config-sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .cart-sidebar, .checkout-sidebar, .config-sidebar {
+            position: fixed;
+            top: 0; right: -460px;
+            width: 450px; height: 100vh;
+            background-color: white;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.1);
+            z-index: 1002; display: flex; flex-direction: column;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cart-sidebar.active, .checkout-sidebar.active, .config-sidebar.active { right: 0; }
+
+        .cart-header, .checkout-header, .config-header {
+            padding: 24px; border-bottom: 1px solid #e9ecef; display: flex; justify-content: space-between; align-items: center;
+        }
+        .cart-header h2, .checkout-header h2, .config-header h2 { font-size: 20px; color: #212529; font-weight: 700; }
+        .close-cart-btn, .close-checkout-btn, .close-config-btn { background: none; border: none; font-size: 28px; cursor: pointer; color: #868e96; }
+
+        .cart-items-container, .checkout-scroll-container, .config-body {
+            flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; color: #212529;
+        }
+
+        .color-options-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+        .color-btn { padding: 12px; border: 1px solid #ced4da; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background-color: #fff; color: #212529; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+        .color-btn:hover { border-color: #333; }
+
+        .cart-item { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #f1f3f5; }
+        .cart-checkbox { width: 18px; height: 18px; accent-color: #0c3327; cursor: pointer; }
+        .cart-item-img { width: 60px; height: 60px; object-fit: contain; }
+        .cart-item-details { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+        .cart-item-title { font-size: 13px; font-weight: 600; color: #212529; line-height: 1.3; }
+        .cart-item-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+        .cart-item-price { font-size: 14px; font-weight: 700; color: #212529; }
+        
+        .qty-controls { display: flex; align-items: center; background-color: #f1f3f5; border-radius: 20px; padding: 2px 6px; gap: 8px; }
+        .qty-btn { background: none; border: none; font-size: 16px; font-weight: 600; cursor: pointer; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; color: #495057; }
+        .qty-val { font-size: 13px; font-weight: 700; color: #212529; min-width: 14px; text-align: center; }
+        .remove-item-btn { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 11px; font-weight: 600; text-align: left; margin-top: 2px; width: fit-content; }
+        .cart-empty-msg { text-align: center; color: #868e96; font-size: 14px; margin-top: 40px; }
+
+        .cart-footer, .checkout-footer { padding: 24px; border-top: 1px solid #e9ecef; background-color: #f8f9fa; }
+        .cart-total-row, .checkout-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .cart-total-label, .checkout-total-label { font-size: 15px; font-weight: 600; color: #495057; }
+        .cart-total-value, .checkout-total-value { font-size: 22px; font-weight: 700; color: #212529; }
+        .checkout-btn, .place-order-btn { width: 100%; background-color: #FFCC00; color: #212529; border: none; padding: 14px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+        /* Checkout Components */
+        .checkout-section-title { font-size: 14px; font-weight: 700; color: #495057; text-transform: uppercase; margin-top: 10px; margin-bottom: 10px; border-bottom: 2px solid #f1f3f5; padding-bottom: 4px; }
+        .payment-methods-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+        .method-card { border: 1px solid #ced4da; padding: 12px 8px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600; color: #495057; cursor: pointer; transition: all 0.2s; background-color: #fff; }
+        .method-card.selected { border-color: #0c3327; background-color: rgba(12, 51, 39, 0.05); color: #0c3327; }
+
+        .payment-form-panel { display: none; flex-direction: column; gap: 12px; background-color: #f8f9fa; padding: 16px; border-radius: 10px; border: 1px solid #e9ecef; }
+        .payment-form-panel.active { display: flex; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: #495057; }
+        .form-group input, .form-group select { padding: 10px; border-radius: 6px; border: 1px solid #ced4da; font-size: 13px; outline: none; background-color: #fff; color: #212529; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .pix-container { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+        .pix-qrcode-placeholder { width: 140px; height: 140px; background-color: #ddd; border: 4px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #666; font-weight: bold; }
+        .pix-code-box { width: 100%; padding: 8px; background-color: #fff; border: 1px dashed #ced4da; border-radius: 6px; font-family: monospace; font-size: 11px; word-break: break-all; color: #212529; }
+        .boleto-container { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #495057; line-height: 1.4; }
+
+        @media (max-width: 1024px) {
+            .products-grid { grid-template-columns: repeat(2, 1fr); }
+            .modal-container { flex-direction: column; padding: 20px; }
+            .modal-left { border-right: none; padding-right: 0; margin-bottom: 20px; }
+            .modal-right { padding-left: 0; }
+            .cart-sidebar, .checkout-sidebar, .config-sidebar { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="toggle-btn-sidebar" id="toggleBtn">
+                <img src="setas.png" class="btn-setas-img" id="setasImg">
+            </button>
+            <img src="animais.png" class="sidebar-animais-img" alt="Animais Patas Unidas">
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="menu.html"><img src="home.png" class="sidebar-icon-img"><span class="menu-text">Início</span></a></li>
+            <li><a href="racao.html"><img src="ração.png" class="sidebar-icon-img"><span class="menu-text">Ração</span></a></li>
+            <li class="active"><a href="brinquedos.html"><img src="brinquedos.png" class="toy-icon"><span class="menu-text">Brinquedos</span></a></li>
+            <li><a href="agendamento.html"><img src="calendar.png" class="sidebar-icon-img"><span class="menu-text">Agendamento</span></a></li>
+            <li><a href="doacoes.html"><img src="doações.png" class="sidebar-icon-img"><span class="menu-text">Doações</span></a></li>
+            <li><a href="remedios.html"><img src="remedios.png" class="remedios-icon-img"><span class="menu-text">Remédios</span></a></li>
+            <li><a href="sobre.html"><img src="infor.png" class="sidebar-icon-img"><span class="menu-text">Sobre nós</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="footer-item" id="configMenuBtn"><img src="config.png" class="sidebar-icon-img"><span class="menu-text">Configurações</span></div>
+        </div>
+    </aside>
+
+    <div class="right-container">
+        <nav class="navbar">
+            <div class="search-bar"><input type="text" id="searchInput" placeholder="Pesquisar no site..."></div>
+            <div class="nav-right">
+                <button class="profile-btn" id="navProfileBtn"><img src="user.png" class="profile-avatar-top-img" id="navProfileImgSrc"></button>
+                
+                <div class="notification-wrapper">
+                    <button class="nav-btn" id="navNotificationBtn"><img src="sino.png" class="nav-icon-img"></button>
+                    
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="notification-header">
+                            <h2>Notificações</h2>
+                            <button class="close-notification-btn" id="closeNotificationBtn">&times;</button>
+                        </div>
+                        <div class="notification-body">
+                            <div class="notification-card">
+                                <div class="notification-card-title">Cupom de Boas-Vindas! 🎁</div>
+                                <div class="notification-card-desc">Use o cupom <strong>BRINQUE10</strong> e ganhe 10% de desconto na primeira compra de brinquedos!</div>
+                            </div>
+                            <div class="notification-card">
+                                <div class="notification-card-title">Frete Grátis 🚚</div>
+                                <div class="notification-card-desc">Frete totalmente gratuito em compras acima de R$ 149,90 para toda a região.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="nav-btn" id="navCartBtn">
+                    <img src="carrinho.png" class="nav-icon-img">
+                    <div class="cart-badge-nav" id="navCartBadge">0</div>
+                </button>
+                <div class="nav-divider"></div>
+                <div class="logo-container"><a href="menu.html"><img src="logo.png" class="logo-img"></a></div>
+            </div>
+        </nav>
+
+        <main class="content" id="mainContent">
+            <h1 class="page-title">Setor de Brinquedos e Diversão</h1>
+            
+            <div class="products-grid" id="productsGrid">
+                <div class="product-card" data-title="Bolinha de Borracha Maciça Resistente" data-img="produto1B.png" data-desc="Bolinha perfeita para cães activos. Feita de borracha maciça atóxica de alta durabilidade, ideal para morder e brincar de buscar." data-cores="Azul,Vermelho,Verde" data-prices="10.90" data-oldprices="14.90">
+                    <div class="discount-badge">Promoção</div>
+                    <div class="product-image-container"><img src="produto1B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">PetToys</span>
+                        <h3 class="product-title">Bolinha de Borracha Maciça Resistente</h3>
+                        <div class="price-container"><span class="old-price">R$ 14,90</span><span class="current-price">R$ 10,90</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Mordedor de Corda com Nós Duplos" data-img="produto2B.png" data-desc="Brinquedo de corda de algodão natural com nós firmes nas pontas. Auxilia na limpeza dos dentes e massageia as gengivas enquanto o cão puxa e brinca." data-cores="Azul,Rosa,Laranja" data-prices="18.90" data-oldprices="">
+                    <div class="product-image-container"><img src="produto2B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">Ferplast</span>
+                        <h3 class="product-title">Mordedor de Corda com Nós Duplos</h3>
+                        <div class="price-container"><span class="current-price">R$ 18,90</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Arranhador Torre com Bolinha para Gatos" data-img="produto3B.png" data-desc="Arranhador vertical revestido em corda de sisal de excelente qualidade, com base de pelúcia macia e uma bolinha pendurada para o felino caçar." data-cores="Cinza,Marrom,Bege" data-prices="79.90" data-oldprices="89.90">
+                    <div class="discount-badge">-11%</div>
+                    <div class="product-image-container"><img src="produto3B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">CatGlow</span>
+                        <h3 class="product-title">Arranhador Torre com Bolinha para Gatos</h3>
+                        <div class="price-container"><span class="old-price">R$ 89,90</span><span class="current-price">R$ 79,90</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Brinquedo Porta-Petiscos Interativo" data-img="produto4B.png" data-desc="Brinquedo inteligente recheável. Coloque petiscos ou ração úmida dentro para entreter o cão por horas e diminuir o estresse diário." data-cores="Vermelho,Preto" data-prices="45.00" data-oldprices="">
+                    <div class="product-image-container"><img src="produto4B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">Kong</span>
+                        <h3 class="product-title">Brinquedo Porta-Petiscos Interativo</h3>
+                        <div class="price-container"><span class="current-price">R$ 45,00</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Ratinho de Pelúcia com Catnip" data-img="produto5B.png" data-desc="Kit com 3 pequenos ratinhos contendo erva do gato (catnip) no interior. Desperta instantaneamente o instinto caçador e divertido dos gatinhos." data-cores="Único" data-prices="12.50" data-oldprices="14.90">
+                    <div class="discount-badge">Kit</div>
+                    <div class="product-image-container"><img src="produto5B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">Chalesco</span>
+                        <h3 class="product-title">Ratinho de Pelúcia com Catnip (Leve 3)</h3>
+                        <div class="price-container"><span class="old-price">R$ 14,90</span><span class="current-price">R$ 12,50</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Pelúcia Jacaré com Apito Sonoro" data-img="produto6B.png" data-desc="Pelúcia fofa e reforçada em formato de jacaré com squeaker (apito) interno que emite som ao ser pressionado. Macio para aconchegar." data-cores="Verde,Azul,Amarelo" data-prices="34.90" data-oldprices="">
+                    <div class="product-image-container"><img src="produto6B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">Zee.Dog</span>
+                        <h3 class="product-title">Pelúcia Jacaré com Apito Sonoro</h3>
+                        <div class="price-container"><span class="current-price">R$ 34,90</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Túnel Dobrável de 3 Vias para Gatos" data-img="produto7B.png" data-desc="Túnel com 3 saídas e visor central. Dobrável, fácil de guardar e perfeito para esconderijos e perseguições felinas saudáveis." data-cores="Preto/Azul,Preto/Rosa" data-prices="49.90" data-oldprices="">
+                    <div class="product-image-container"><img src="produto7B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">CatGlow</span>
+                        <h3 class="product-title">Túnel Dobrável de 3 Vias para Gatos</h3>
+                        <div class="price-container"><span class="current-price">R$ 49,90</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Frisbee de Silicone Flexível e Macio" data-img="produto8B.png" data-desc="Disco voador produzido em silicone super flexível de alta qualidade. Não fere a boca do pet ao pegar no ar e voa perfeitamente estável." data-cores="Amarelo,Vermelho,Roxo" data-prices="22.00" data-oldprices="26.00">
+                    <div class="discount-badge">Sucesso</div>
+                    <div class="product-image-container"><img src="produto8B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">PetToys</span>
+                        <h3 class="product-title">Frisbee de Silicone Flexível e Macio</h3>
+                        <div class="price-container"><span class="old-price">R$ 26,00</span><span class="current-price">R$ 22,00</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Varinha Interativa com Penas e Guizo" data-img="produto9B.png" data-desc="Haste resistente flexível equipada com penas coloridas naturais e um pequeno guizo sonoro que estimula os felinos ao exercício diário." data-cores="Único" data-prices="9.90" data-oldprices="">
+                    <div class="product-image-container"><img src="produto9B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">Chalesco</span>
+                        <h3 class="product-title">Varinha Interativa com Penas e Guizo</h3>
+                        <div class="price-container"><span class="current-price">R$ 9,90</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Mordedor Nylon Ossinho Sabores" data-img="produto10B.png" data-desc="Mordedor fabricado em nylon rígido especial com aroma e sabor atrativo. Extremamente durável, ideal para roedores pesados de grande porte." data-cores="Frango,Carne,Bacon" data-prices="29.90" data-oldprices="">
+                    <div class="product-image-container"><img src="produto10B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">Benebone</span>
+                        <h3 class="product-title">Mordedor Nylon Ossinho Sabores</h3>
+                        <div class="price-container"><span class="current-price">R$ 29,90</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Circuito de Bolinha Speed Track" data-img="produto11B.png" data-desc="Brinquedo de torre em níveis com trilhos e bolinhas giratórias velozes. Mantém os felinos entretidos tentando capturar as bolinhas presas." data-cores="Laranja,Verde" data-prices="54.90" data-oldprices="65.00">
+                    <div class="discount-badge">Oferta</div>
+                    <div class="product-image-container"><img src="produto11B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">Ferplast</span>
+                        <h3 class="product-title">Circuito de Bolinha Speed Track</h3>
+                        <div class="price-container"><span class="old-price">R$ 65,00</span><span class="current-price">R$ 54,90</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-title="Lançador de Bolinhas Automático" data-img="produto12B.png" data-desc="Dispositivo elétrico lançador que arremessa bolinhas de tênis em 3 distâncias configuráveis ajustáveis. Perfeito para brincar mesmo sozinho." data-cores="Branco/Verde" data-prices="389.00" data-oldprices="">
+                    <div class="product-image-container"><img src="produto12B.png" class="product-image"></div>
+                    <div class="product-info">
+                        <span class="product-brand">iFetch</span>
+                        <h3 class="product-title">Lançador de Bolinhas Automático</h3>
+                        <div class="price-container"><span class="current-price">R$ 389,00</span></div>
+                        <button class="card-cart-btn"><img src="carrinho.png" class="card-cart-btn-img"></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="profile-overlay" id="profileOverlay">
+        <div class="profile-modal-container">
+            <button class="profile-close-btn" id="closeProfileBtn">&times;</button>
+            <button class="google-login-btn">
+                <svg class="google-icon-svg" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v3.92h6.69c-.29 1.5-1.14 2.77-2.4 3.61v3h3.86c2.26-2.09 3.59-5.17 3.59-8.46z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.13C3.26 21.35 7.33 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.57H1.29C.47 8.2.0 10.05.0 12s.47 3.8 1.29 5.43l3.98-3.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.65 1.29 6.57l3.98 3.14c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                </svg>
+                Entrar com o Google
+            </button>
+            <div class="profile-avatar-large-circle" id="avatarCircleBtn" title="Escolher uma foto">
+                <img src="user.png" id="profileLargeAvatarImg" alt="Perfil">
+            </div>
+            <input type="file" id="profileFileInput" accept="image/*" style="display: none;">
+            <div class="profile-modal-fields">
+                <input type="text" class="profile-input-field" placeholder="Nome Completo">
+                <input type="email" class="profile-input-field" placeholder="E-mail">
+                <input type="password" class="profile-input-field" placeholder="Senha">
+            </div>
+            <button class="profile-submit-btn" id="profileSubmitBtn">Confirmar Informações</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-container">
+            <button class="close-modal-btn" id="closeModalBtn">&times;</button>
+            <div class="modal-left">
+                <img src="" class="modal-large-img" id="modalImg">
+            </div>
+            <div class="modal-right">
+                <h2 class="modal-product-title" id="modalTitle">Nome do Brinquedo</h2>
+                <div class="modal-product-prices">
+                    <span class="modal-old-price" id="modalOldPrice"></span>
+                    <span class="modal-current-price" id="modalCurrentPrice"></span>
+                </div>
+                <div class="modal-section-title">Descrição</div>
+                <p class="modal-description" id="modalDesc"></p>
+                <div class="modal-section-title">Opções Disponíveis</div>
+                <div class="kg-selector-container" id="modalKgContainer"></div>
+                <button class="modal-add-btn" id="modalAddBtn">Adicionar à Sacola</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-sidebar-overlay" id="cartOverlay"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>Minha Sacola</h2>
+            <button class="close-cart-btn" id="closeCartBtn">&times;</button>
+        </div>
+        <div class="cart-items-container" id="cartItemsContainer"></div>
+        <div class="cart-footer">
+            <div class="cart-total-row">
+                <span class="cart-total-label">Total:</span>
+                <span class="cart-total-value" id="cartTotalValue">R$ 0,00</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <div class="checkout-sidebar-overlay" id="checkoutOverlay"></div>
+    <div class="checkout-sidebar" id="checkoutSidebar">
+        <div class="checkout-header">
+            <h2>Finalizar Pedido</h2>
+            <button class="close-checkout-btn" id="closeCheckoutBtn">&times;</button>
+        </div>
+        <div class="checkout-scroll-container">
+            <div class="checkout-section-title">Forma de Pagamento</div>
+            <div class="payment-methods-grid">
+                <div class="method-card selected" data-method="pix">Pix</div>
+                <div class="method-card" data-method="cartao">Cartão</div>
+                <div class="method-card" data-method="boleto">Boleto</div>
+            </div>
+
+            <div class="payment-form-panel active" id="panel-pix">
+                <div class="pix-container">
+                    <div class="pix-qrcode-placeholder">QR CODE PIX</div>
+                    <p style="font-size:12px; color:#666;">Escaneie o QR Code ou copie o código abaixo:</p>
+                    <div class="pix-code-box" id="pixCodeText">00020126360014BR.GOV.BCB.PIX0114patasunidaspix12354</div>
+                </div>
+            </div>
+
+            <div class="payment-form-panel" id="panel-cartao">
+                <div class="form-group">
+                    <label>Número do Cartão</label>
+                    <input type="text" placeholder="0000 0000 0000 0000">
+                </div>
+                <div class="form-group">
+                    <label>Nome do Titular</label>
+                    <input type="text" placeholder="Como impresso no cartão">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Validade</label>
+                        <input type="text" placeholder="MM/AA">
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="text" placeholder="123">
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-form-panel" id="panel-boleto">
+                <div class="boleto-container">
+                    <p>• Prazo de compensação: até 2 dias úteis.</p>
+                    <p>• Data de vencimento: 3 dias corridos.</p>
+                </div>
+            </div>
+        </div>
+        <div class="checkout-footer">
+            <div class="checkout-total-row">
+                <span class="checkout-total-label">Total a pagar:</span>
+                <span class="checkout-total-value" id="checkoutTotalValue">R$ 0,00</span>
+            </div>
+            <button class="place-order-btn" id="placeOrderBtn">Confirmar Pagamento</button>
+        </div>
+    </div>
+
+    <div class="config-sidebar-overlay" id="configOverlay"></div>
+    <div class="config-sidebar" id="configSidebar">
+        <div class="config-header">
+            <h2>Configurações</h2>
+            <button class="close-config-btn" id="closeConfigBtn">&times;</button>
+        </div>
+        <div class="config-body">
+            <div>
+                <h4 style="font-size:14px; font-weight:700; margin-bottom:8px; text-transform:uppercase; color:#495057;">Cor de Fundo</h4>
+                <div class="color-options-container">
+                    <button class="color-btn" data-color="#f4f6f9">Padrão</button>
+                    <button class="color-btn" data-color="#e3faf2">Verde Menta</button>
+                    <button class="color-btn" data-color="#fff4e6">Laranja Suave</button>
+                    <button class="color-btn" data-color="#e8f0fe">Azul Soft</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Retração da Sidebar
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const setasImg = document.getElementById('setasImg');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            setasImg.classList.toggle('rotated');
+        });
+
+        // Cores de fundo
+        const configMenuBtn = document.getElementById('configMenuBtn');
+        const configSidebar = document.getElementById('configSidebar');
+        const configOverlay = document.getElementById('configOverlay');
+        const closeConfigBtn = document.getElementById('closeConfigBtn');
+
+        configMenuBtn.addEventListener('click', () => {
+            configSidebar.classList.add('active');
+            configOverlay.classList.add('active');
+        });
+
+        const closeConfig = () => {
+            configSidebar.classList.remove('active');
+            configOverlay.classList.remove('active');
+        };
+        closeConfigBtn.addEventListener('click', closeConfig);
+        configOverlay.addEventListener('click', closeConfig);
+
+        function applyBgColor(color) {
+            document.body.style.backgroundColor = color;
+            document.getElementById('sidebar').style.backgroundColor = color === '#f4f6f9' ? '#f8f9fa' : 'transparent';
+            document.querySelector('.navbar').style.backgroundColor = color === '#f4f6f9' ? '#f8f9fa' : 'transparent';
+        }
+
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const color = btn.getAttribute('data-color');
+                applyBgColor(color);
+                localStorage.setItem('selectedBgColor', color);
+            });
+        });
+
+        // Modal de Perfil 
+        const navProfileBtn = document.getElementById('navProfileBtn');
+        const profileOverlay = document.getElementById('profileOverlay');
+        const closeProfileBtn = document.getElementById('closeProfileBtn');
+        const avatarCircleBtn = document.getElementById('avatarCircleBtn');
+        const profileFileInput = document.getElementById('profileFileInput');
+        const profileLargeAvatarImg = document.getElementById('profileLargeAvatarImg');
+        const navProfileImgSrc = document.getElementById('navProfileImgSrc');
+        const profileSubmitBtn = document.getElementById('profileSubmitBtn');
+
+        if(navProfileBtn) {
+            navProfileBtn.addEventListener('click', () => {
+                profileOverlay.classList.add('active');
+            });
+        }
+        if(closeProfileBtn) {
+            closeProfileBtn.addEventListener('click', () => {
+                profileOverlay.classList.remove('active');
+            });
+        }
+        profileOverlay.addEventListener('click', (e) => {
+            if(e.target === profileOverlay) profileOverlay.classList.remove('active');
+        });
+
+        if (avatarCircleBtn && profileFileInput) {
+            avatarCircleBtn.addEventListener('click', () => {
+                profileFileInput.click();
+            });
+
+            profileFileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        profileLargeAvatarImg.src = event.target.result;
+                        navProfileImgSrc.src = event.target.result;
+                        localStorage.setItem('userCustomAvatar', event.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        if (profileSubmitBtn) {
+            profileSubmitBtn.addEventListener('click', () => {
+                alert('Informações de perfil salvas!');
+                profileOverlay.classList.remove('active');
+            });
+        }
+
+        // Notificações Dropdown
+        const navNotificationBtn = document.getElementById('navNotificationBtn');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const closeNotificationBtn = document.getElementById('closeNotificationBtn');
+
+        navNotificationBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); 
+            notificationDropdown.classList.toggle('active');
+        });
+
+        closeNotificationBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notificationDropdown.classList.remove('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!notificationDropdown.contains(e.target) && e.target !== navNotificationBtn) {
+                notificationDropdown.classList.remove('active');
+            }
+        });
+
+        // Carrinho / Sacola
+        let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+
+        const navCartBtn = document.getElementById('navCartBtn');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartTotalValue = document.getElementById('cartTotalValue');
+        const navCartBadge = document.getElementById('navCartBadge');
+
+        navCartBtn.addEventListener('click', () => {
+            cartSidebar.classList.add('active');
+            cartOverlay.classList.add('active');
+            renderCartItems();
+        });
+
+        const closeCart = () => {
+            cartSidebar.classList.remove('active');
+            cartOverlay.classList.remove('active');
+        };
+        closeCartBtn.addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+
+        function calculateCartTotalOnly() {
+            cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let badgeCount = 0;
+            let total = 0;
+            cart.forEach(item => {
+                if(item.checked !== false) {
+                    total += item.price * item.quantity;
+                }
+                badgeCount += item.quantity;
+            });
+            
+            if(badgeCount > 0) {
+                navCartBadge.textContent = badgeCount;
+                navCartBadge.classList.add('visible');
+            } else {
+                navCartBadge.classList.remove('visible');
+            }
+            cartTotalValue.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            document.getElementById('checkoutTotalValue').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function renderCartItems() {
+            cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            cartItemsContainer.innerHTML = '';
+            if(cart.length === 0) {
+                cartItemsContainer.innerHTML = '<div class="cart-empty-msg">Sua sacola está vazia.</div>';
+                calculateCartTotalOnly();
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                const isChecked = item.checked !== false ? 'checked' : '';
+                const itemRow = document.createElement('div');
+                itemRow.classList.add('cart-item');
+                itemRow.innerHTML = `
+                    <input type="checkbox" class="cart-checkbox" ${isChecked} data-index="${index}">
+                    <img src="${item.img}" class="cart-item-img">
+                    <div class="cart-item-details">
+                        <span class="cart-item-title">${item.title} (${item.selectedOpt})</span>
+                        <button class="remove-item-btn" data-index="${index}">Remover</button>
+                        <div class="cart-item-bottom">
+                            <span class="cart-item-price">R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}</span>
+                            <div class="qty-controls">
+                                <button class="qty-btn minus" data-index="${index}">-</button>
+                                <span class="qty-val">${item.quantity}</span>
+                                <button class="qty-btn plus" data-index="${index}">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(itemRow);
+            });
+
+            document.querySelectorAll('.cart-checkbox').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    cart[idx].checked = e.target.checked;
+                    localStorage.setItem('cartItems', JSON.stringify(cart));
+                    calculateCartTotalOnly();
+                });
+            });
+
+            document.querySelectorAll('.qty-btn.plus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    cart[idx].quantity += 1;
+                    localStorage.setItem('cartItems', JSON.stringify(cart));
+                    renderCartItems();
+                });
+            });
+
+            document.querySelectorAll('.qty-btn.minus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    if(cart[idx].quantity > 1) {
+                        cart[idx].quantity -= 1;
+                    } else {
+                        cart.splice(idx, 1);
+                    }
+                    localStorage.setItem('cartItems', JSON.stringify(cart));
+                    renderCartItems();
+                });
+            });
+
+            document.querySelectorAll('.remove-item-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    cart.splice(idx, 1);
+                    localStorage.setItem('cartItems', JSON.stringify(cart));
+                    renderCartItems();
+                });
+            });
+
+            calculateCartTotalOnly();
+        }
+
+        // Modal Detalhes Cards
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        let activeProductData = null;
+
+        document.querySelectorAll('.product-card').forEach(card => {
+            const openDetails = () => {
+                activeProductData = {
+                    title: card.getAttribute('data-title'),
+                    img: card.getAttribute('data-img'),
+                    desc: card.getAttribute('data-desc'),
+                    cores: card.getAttribute('data-cores') || 'Único',
+                    price: parseFloat(card.getAttribute('data-prices')),
+                    oldPrice: card.getAttribute('data-oldprices')
+                };
+
+                document.getElementById('modalTitle').textContent = activeProductData.title;
+                document.getElementById('modalImg').src = activeProductData.img;
+                document.getElementById('modalDesc').textContent = activeProductData.desc;
+                document.getElementById('modalCurrentPrice').textContent = `R$ ${activeProductData.price.toFixed(2).replace('.', ',')}`;
+                
+                const oldPriceEl = document.getElementById('modalOldPrice');
+                if(activeProductData.oldPrice) {
+                    oldPriceEl.textContent = `R$ ${parseFloat(activeProductData.oldPrice).toFixed(2).replace('.', ',')}`;
+                    oldPriceEl.style.display = 'inline';
+                } else {
+                    oldPriceEl.style.display = 'none';
+                }
+
+                const container = document.getElementById('modalKgContainer');
+                container.innerHTML = '';
+                
+                const options = activeProductData.cores.split(',');
+                if(options.length === 1 && options[0].trim() === 'Único') {
+                    const badge = document.createElement('div');
+                    badge.classList.add('kg-badge', 'selected');
+                    badge.textContent = 'Padrão';
+                    container.appendChild(badge);
+                } else {
+                    options.forEach((opt, i) => {
+                        const badge = document.createElement('div');
+                        badge.classList.add('kg-badge');
+                        if(i === 0) badge.classList.add('selected');
+                        badge.textContent = opt.trim();
+                        badge.addEventListener('click', () => {
+                            container.querySelectorAll('.kg-badge').forEach(b => b.classList.remove('selected'));
+                            badge.classList.add('selected');
+                        });
+                        container.appendChild(badge);
+                    });
+                }
+
+                modalOverlay.classList.add('active');
+            };
+
+            card.addEventListener('click', openDetails);
+
+            const cartBtn = card.querySelector('.card-cart-btn');
+            if(cartBtn) {
+                cartBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openDetails();
+                });
+            }
+        });
+
+        document.getElementById('modalAddBtn').addEventListener('click', () => {
+            if(!activeProductData) return;
+            const container = document.getElementById('modalKgContainer');
+            const selectedBadge = container.querySelector('.kg-badge.selected');
+            const selectedOpt = selectedBadge ? selectedBadge.textContent : 'Único';
+
+            cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const existing = cart.find(item => item.title === activeProductData.title && item.selectedOpt === selectedOpt);
+            if(existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    title: activeProductData.title,
+                    img: activeProductData.img,
+                    price: activeProductData.price,
+                    selectedOpt: selectedOpt,
+                    quantity: 1,
+                    checked: true
+                });
+            }
+            localStorage.setItem('cartItems', JSON.stringify(cart));
+            modalOverlay.classList.remove('active');
+            
+            cartSidebar.classList.add('active');
+            cartOverlay.classList.add('active');
+            renderCartItems();
+        });
+
+        const closeModal = () => modalOverlay.classList.remove('active');
+        closeModalBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) closeModal(); });
+
+        // Checkout
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const checkoutSidebar = document.getElementById('checkoutSidebar');
+        const checkoutOverlay = document.getElementById('checkoutOverlay');
+        const closeCheckoutBtn = document.getElementById('closeCheckoutBtn');
+
+        checkoutBtn.addEventListener('click', () => {
+            cartSidebar.classList.remove('active');
+            cartOverlay.classList.remove('active');
+            checkoutSidebar.classList.add('active');
+            checkoutOverlay.classList.add('active');
+            calculateCartTotalOnly();
+        });
+
+        const closeCheckout = () => {
+            checkoutSidebar.classList.remove('active');
+            checkoutOverlay.classList.remove('active');
+        };
+        closeCheckoutBtn.addEventListener('click', closeCheckout);
+        checkoutOverlay.addEventListener('click', closeCheckout);
+
+        document.querySelectorAll('.method-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+
+                document.querySelectorAll('.payment-form-panel').forEach(p => p.classList.remove('active'));
+                const method = card.getAttribute('data-method');
+                document.getElementById(`panel-${method}`).classList.add('active');
+            });
+        });
+
+        document.getElementById('placeOrderBtn').addEventListener('click', () => {
+            alert('Pedido confirmado com sucesso!');
+            cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            cart = cart.filter(item => item.checked === false);
+            localStorage.setItem('cartItems', JSON.stringify(cart));
+            
+            closeCheckout();
+            calculateCartTotalOnly();
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'cartItems') {
+                calculateCartTotalOnly();
+                if(cartSidebar.classList.contains('active')) renderCartItems();
+            }
+        });
+
+        // Pesquisa Dinâmica
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase().trim();
+                
+                if (['ração', 'racao', 'alimento', 'comida', 'pedigree', 'whiskas', 'golden'].some(word => searchTerm.includes(word))) {
+                    window.location.href = 'racao.html';
+                    return;
+                }
+                if (['agendar', 'agendamento', 'banho', 'tosa', 'agenda'].some(word => searchTerm.includes(word))) {
+                    window.location.href = 'agendamento.html';
+                    return;
+                }
+                if (['doação', 'doações', 'doacao', 'doar'].some(word => searchTerm.includes(word))) {
+                    window.location.href = 'doacoes.html';
+                    return;
+                }
+                if (['remédio', 'remedio', 'remédios', 'remedios', 'vacina'].some(word => searchTerm.includes(word))) {
+                    window.location.href = 'remedios.html';
+                    return;
+                }
+
+                const currentCards = document.querySelectorAll('.product-card');
+                currentCards.forEach(card => {
+                    const title = card.getAttribute('data-title') ? card.getAttribute('data-title').toLowerCase() : '';
+                    const brandEl = card.querySelector('.product-brand');
+                    const brand = brandEl ? brandEl.textContent.toLowerCase() : '';
+                    if (title.includes(searchTerm) || brand.includes(searchTerm)) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        // Inicialização Global
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedColor = localStorage.getItem('selectedBgColor');
+            if (savedColor) applyBgColor(savedColor);
+            
+            const savedAvatar = localStorage.getItem('userCustomAvatar');
+            if(savedAvatar && profileLargeAvatarImg && navProfileImgSrc) {
+                profileLargeAvatarImg.src = savedAvatar;
+                navProfileImgSrc.src = savedAvatar;
+            }
+            
+            calculateCartTotalOnly();
+        });
+    </script>
+</body>
+</html>

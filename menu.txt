@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Shop: Patas Unidas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Menu Lateral */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background-color: #f8f9fa; 
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+            padding: 15px 10px;
+            z-index: 20;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .sidebar.collapsed {
+            width: 68px;
+        }
+
+        .sidebar-header {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            padding: 0 10px 0 5px; 
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .toggle-btn-sidebar {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex; 
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle-btn-sidebar:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-setas-img {
+            height: 26px;
+            width: 26px;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-setas-img.rotated {
+            transform: rotate(180deg);
+        }
+
+        .sidebar-animais-img {
+            height: 65px;
+            width: auto;  
+            object-fit: contain;
+            transition: opacity 0.2s, transform 0.2s;
+            opacity: 1;
+        }
+
+        .sidebar.collapsed .sidebar-animais-img {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .sidebar-menu li a {
+            color: #495057;
+            text-decoration: none;
+            font-size: 16px;
+            display: flex;
+            align-items: center; 
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            height: 50px;
+        }
+
+        .sidebar-menu li.active a {
+            background-color: rgba(0, 0, 0, 0.06);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+            color: #000000;
+        }
+
+        .sidebar-icon-img {
+            height: 32px;
+            width: 32px;
+            object-fit: contain;
+            margin-right: 18px;
+            min-width: 32px;
+        }
+
+        .remedios-icon {
+            height: 32px;
+            width: 32px;
+            min-width: 32px;
+            margin-right: 18px;
+            object-fit: contain;
+        }
+
+        .toy-icon {
+            height: 34px;
+            width: 34px;
+            min-width: 34px;
+            margin-right: 16px;
+            object-fit: contain;
+        }
+
+        .menu-text {
+            transition: opacity 0.2s;
+            opacity: 1;
+            font-weight: 500;
+        }
+
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 15px;
+        }
+
+        .footer-item {
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .footer-item:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+
+        /* Container Direito */
+        .right-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Navbar Superior */
+        .navbar {
+            height: 110px;
+            background-color: #f8f9fa; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            border-bottom: 1px solid #e9ecef;
+            z-index: 10;
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            justify-content: flex-start;
+            max-width: 450px; 
+            position: relative; /* Mantido para fixar sugestões abaixo do campo */
+        }
+
+        .search-bar input {
+            padding: 8px 24px;
+            border-radius: 25px;
+            border: 1px solid #ced4da;
+            background-color: white;
+            outline: none;
+            width: 100%;
+            font-size: 15px;
+            color: #333;
+        }
+
+        /* CAIXA FLUTUANTE DE RECOMENDAÇÕES DA BUSCA */
+        .search-suggestions {
+            position: absolute;
+            top: 45px;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 999;
+            display: none;
+        }
+
+        .suggestion-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.2s;
+        }
+
+        .suggestion-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .suggestion-category {
+            font-size: 11px;
+            background: #f1f3f5;
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: #666;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px; 
+            flex: 1;
+            position: relative;
+        }
+
+        .profile-btn, .nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            transition: background-color 0.2s, transform 0.2s;
+            position: relative;
+        }
+
+        .profile-btn:hover, .nav-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: scale(1.05);
+        }
+
+        /* Menu Flutuante de Notificações */
+        .notifications-popover {
+            position: absolute;
+            top: 90px;
+            right: 140px; 
+            width: 420px;
+            max-height: 520px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+            border: 1px solid #e9ecef;
+            padding: 24px;
+            display: none;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .notifications-popover.active {
+            display: block;
+            animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .popover-header {
+            font-size: 18px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .popover-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 15px 0 10px 0;
+        }
+
+        .notification-item {
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s;
+            margin-bottom: 8px;
+            background-color: #fdfdfd;
+            border: 1px solid #f3f4f6;
+        }
+
+        .notification-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .notification-item h4 {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .notification-item p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .tracking-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        
+        .status-sent { background-color: #e3f2fd; color: #0d47a1; } 
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #ff3b30;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f8f9fa;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .profile-avatar-top-img {
+            width: 40px;
+            height: 40px; 
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .nav-icon-img {
+            height: 40px;
+            width: 40px;  
+            object-fit: contain;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 50px;
+            background-color: #dee2e6;
+            margin: 0 10px;
+        }
+
+        .logo-container {
+            height: 110px;
+            width: 220px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        .logo-img {
+            width: 100%;
+            height: 100%; 
+            object-fit: contain;
+        }
+
+        /* Conteúdo Principal */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            background-color: #f4f6f9;
+            padding: 40px;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Carrossel Corrigido */
+        .carousel-container {
+            width: 100%;
+            height: 320px; 
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            margin-bottom: 45px;
+        }
+
+        .carousel-track {
+            display: flex;
+            width: 200%; 
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .carousel-slide {
+            width: 50%;
+            height: 100%;
+            position: relative;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill; 
+            border-radius: 24px;
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%; transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.85);
+            border: none; width: 44px; height: 44px;
+            border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 18px; font-weight: bold; color: #333;
+            z-index: 5; transition: background 0.2s;
+        }
+
+        .carousel-arrow:hover { background: white; }
+        .arrow-left { left: 20px; }
+        .arrow-right { right: 20px; }
+
+        .section-title-main {
+            font-size: 22px;
+            color: #222;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        /* Grid de Curiosidades */
+        .curiosities-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .curiosity-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid #e9ecef;
+        }
+
+        .curiosity-card h4 {
+            font-size: 17px;
+            color: #111;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .curiosity-card p {
+            font-size: 14.5px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* Overlays e Painéis */
+        .global-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: none;
+        }
+        
+        .side-panel {
+            position: fixed;
+            top: 0; right: -420px; width: 420px; height: 100vh;
+            background: #ffffff;
+            box-shadow: -4px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .side-panel.active { right: 0; }
+
+        /* Modal Central Flutuante do Perfil */
+        .center-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 520px;
+            max-width: 95%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            z-index: 1010;
+            padding: 30px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .center-modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            color: #1a202c;
+            font-weight: 700;
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .close-panel-btn {
+            background: none;
+            border: none; font-size: 28px; cursor: pointer; color: #999;
+        }
+
+        /* Seta de Voltar */
+        .back-to-cart-arrow-btn {
+            background: #f1f3f5;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .back-to-cart-arrow-btn:hover {
+            background: #e2e8f0;
+        }
+
+        /* Estrutura do Carrinho */
+        .cart-content-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .cart-items-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .cart-product-row {
+            display: flex;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #edf2f7;
+            align-items: center;
+        }
+
+        /* Checkbox de Seleção do Produto */
+        .cart-item-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #ffcc00;
+        }
+
+        .cart-product-img {
+            width: 65px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .cart-product-details {
+            flex: 1;
+        }
+
+        .cart-product-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .cart-product-meta {
+            font-size: 12px;
+            color: #718096;
+            margin: 2px 0;
+        }
+
+        .cart-product-price {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        /* Controles de Quantidade */
+        .quantity-control-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .quantity-btn {
+            background: #edf2f7;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .quantity-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .quantity-value-display {
+            font-size: 14px;
+            font-weight: 600;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .remove-item-text {
+            background: none;
+            border: none;
+            color: #e53e3e;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 0;
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* Seção de Cupom de Desconto */
+        .coupon-section-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .coupon-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4a5568;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .coupon-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .coupon-input-group input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .apply-coupon-btn {
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .apply-coupon-btn:hover {
+            background: #2d3748;
+        }
+
+        .yellow-checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #ffcc00; 
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); gap: 12px;
+        }
+        
+        .color-opt {
+            padding: 15px 10px;
+            border: 1px solid #e2e8f0; border-radius: 10px;
+            cursor: pointer; text-align: center;
+        }
+
+        /* Seção Interna de Pagamento */
+        .internal-payment-section {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .payment-options-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .payment-method-tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background: #f8f9fa;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .payment-method-tab-btn.selected {
+            border-color: #ffcc00;
+            background: #fffdf3;
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .form-sub-section { display: none; }
+        .form-sub-section.active { display: block; }
+
+        .form-input-box {
+            margin-bottom: 12px;
+        }
+
+        .form-input-box label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .form-input-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .form-row-double {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pix-qr-container, .boleto-barcode-container {
+            text-align: center;
+            padding: 20px 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .mock-qr-code {
+            width: 140px;
+            height: 140px;
+            background: #333;
+            margin: 0 auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 8px;
+        }
+
+        .copy-code-btn {
+            background: #edf2f7;
+            border: 1px solid #cbd5e0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* Foto de Perfil Grande e Seletor Interativo */
+        .avatar-container-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .profile-large-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ffcc00;
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+
+        .profile-large-avatar:hover {
+            filter: brightness(0.8);
+        }
+
+        .change-avatar-hint {
+            font-size: 11px;
+            color: #718096;
+            margin-top: 4px;
+            cursor: pointer;
+        }
+
+        /* Caixinha de Opções de Foto */
+        .avatar-options-box {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 10px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .avatar-options-box.active {
+            display: block;
+        }
+
+        .avatar-preset-list {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .avatar-preset-item {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .avatar-preset-item:hover {
+            transform: scale(1.1);
+        }
+
+        /* Estilo Google Login */
+        .google-login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: white;
+            border: 1px solid #cbd5e0;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+
+        .google-login-btn:hover {
+            background-color: #f7fafc;
+        }
+
+        .google-icon-svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .modal-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #a0aec0;
+            font-size: 12px;
+            margin: 15px 0;
+        }
+
+        .modal-divider::before, .modal-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .modal-divider:not(:empty)::before { margin-right: .25em; }
+        .modal-divider:not(:empty)::after { margin-left: .25em; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="toggle-btn-sidebar" id="toggleBtn" title="Menu">
+                <img src="setas.png" alt="Recolher Menu" class="btn-setas-img" id="setasImg">
+            </button>
+            <img src="animais.png" class="sidebar-animais-img" alt="Animais Patas Unidas">
+        </div>
+
+        <ul class="sidebar-menu">
+            <li class="active" id="menuHomeTab">
+                <a href="#" onclick="restoreMainDashboard(event)">
+                    <img src="home.png" alt="Início" class="sidebar-icon-img">
+                    <span class="menu-text">Início</span>
+                </a>
+            </li>
+            <li>
+                <a href="racao.html">
+                    <img src="ração.png" alt="Ração" class="sidebar-icon-img">
+                    <span class="menu-text">Ração</span>
+                </a>
+            </li>
+            <li>
+                <a href="brinquedos.html">
+                    <img src="brinquedos.png" alt="Brinquedos" class="toy-icon">
+                    <span class="menu-text">Brinquedos</span>
+                </a>
+            </li>
+            <li>
+                <a href="agendamento.html">
+                    <img src="calendar.png" alt="Agendamento" class="sidebar-icon-img">
+                    <span class="menu-text">Agendamento</span>
+                </a>
+            </li>
+            <li>
+                <a href="doacoes.html">
+                    <img src="doações.png" alt="Doações" class="sidebar-icon-img">
+                    <span class="menu-text">Doações</span>
+                </a>
+            </li>
+            <li>
+                <a href="sobre.html">
+                    <img src="infor.png" alt="Sobre nós" class="sidebar-icon-img">
+                    <span class="menu-text">Sobre nós</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="footer-item" id="configMenuBtn" style="position: relative;">
+                <img src="config.png" class="sidebar-icon-img">
+                <span class="menu-text">Configurações</span>
+                
+                <div id="colorMenu" style="display: none; position: absolute; bottom: 50px; left: 10px; background: white; border: 1px solid #cbd5e0; padding: 10px; border-radius: 8px; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 999;">
+                    <div onclick="mudarCor('#f4f6f9', '#f8f9fa')" style="width: 25px; height: 25px; background: #f4f6f9; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;" title="Padrão (Cinza Claro)"></div>
+                    <div onclick="mudarCor('#ebf8ff', '#ebf8ff')" style="width: 25px; height: 25px; background: #165c81; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;" title="Azul Claro"></div>
+                    <div onclick="mudarCor('#f0fdf4', '#f0fdf4')" style="width: 25px; height: 25px; background: #f0fdf4; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;" title="Verde Claro"></div>
+                    <div onclick="mudarCor('#fffaf0', '#fffaf0')" style="width: 25px; height: 25px; background: #daa53d; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;" title="Laranja Claro"></div>
+                    <div onclick="mudarCor('#1a202c', '#2d3748')" style="width: 25px; height: 25px; background: #1a202c; border: 1px solid #ccc; border-radius: 50%; cursor: pointer;" title="Modo Escuro"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="right-container">
+        
+        <nav class="navbar">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Pesquisar...">
+                <div class="search-suggestions" id="searchSuggestions"></div>
+            </div>
+            
+            <div class="nav-right">
+                <button class="profile-btn" title="Minha Conta" id="navProfileBtn">
+                    <img src="user.png" alt="Usuário" class="profile-avatar-top-img" id="navAvatarImg">
+                </button>
+                
+                <button class="nav-btn" title="Notificações" id="notificationBtn">
+                    <img src="sino.png" alt="Notificações" class="nav-icon-img">
+                </button>
+                
+                <div class="notifications-popover" id="notificationsPopover">
+                    <div class="popover-header">Notificações e Atualizações 🔔</div>
+                    <div class="popover-section-title">📦 Seus Pedidos</div>
+                    <div class="notification-item">
+                        <h4>Pedido #4829 - Ração Premium Golden</h4>
+                        <p>Sua compra foi aprovada e o produto já foi empacotado para o envio!</p>
+                        <span class="tracking-status status-sent">Preparando Envio</span>
+                    </div>
+                </div>
+
+                <button class="nav-btn" title="Carrinho de Compras" id="openCartBtn">
+                    <img src="carrinho.png" alt="Carrinho" class="nav-icon-img">
+                    <span class="cart-badge" id="navCartBadge" style="display: none;">0</span>
+                </button>
+                <div class="nav-divider"></div>
+                <div class="logo-container">
+                    <img src="logo.png" alt="Patas Unidas" class="logo-img">
+                </div>
+            </div>
+        </nav>
+
+        <main class="content" id="mainContent">
+            <div id="dashboardView">
+                <div class="carousel-container">
+                    <div class="carousel-track" id="carouselTrack">
+                        <div class="carousel-slide">
+                            <img src="Anuncio1.png" alt="Anúncio 1">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="anuncio2.png" alt="Anúncio 2">
+                        </div>
+                    </div>
+                    <button class="carousel-arrow arrow-left" id="prevBtn">&#10094;</button>
+                    <button class="carousel-arrow arrow-right" id="nextBtn">&#10095;</button>
+                </div>
+
+                <h3 class="section-title-main">💡 Curiosidades sobre o mundo Pet</h3>
+                <div class="curiosities-grid">
+                    <div class="curiosity-card">
+                        <h4>Olfato Extraordinário 🐶</h4>
+                        <p>O olfato dos cachorros é até 100 mil vezes mais potente do que o dos seres humanos. Eles conseguem identificar caminhos e sentimentos apenas pelo cheiro!</p>
+                    </div>
+                    <div class="curiosity-card">
+                        <h4>O Ronrom dos Gatos 🐱</h4>
+                        <p>Além de demonstrar felicidade, o ronronar dos felinos emite vibrações em uma frequência que ajuda na regeneração tecidual e acalma os batimentos cardíacos.</p>
+                    </div>
+                    <div class="curiosity-card">
+                        <h4>Comunicação Canina 🐕</h4>
+                        <p>Os cães não balançam o rabo apenas quando estão felizes. O movimento para a direita geralmente indica positividade, enquanto para a esquerda pode indicar ansiedade ou cautela.</p>
+                    </div>
+                    <div class="curiosity-card">
+                        <h4>Visão Noturna dos Felinos 🐈</h4>
+                        <p>Os gatos conseguem enxergar perfeitamente em ambientes com apenas um sexto da luz que nós, humanos, precisaríamos. Isso se deve a uma camada reflexiva nos olhos chamada Tapetum Lucidum.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="global-overlay" id="globalOverlay"></div>
+
+    <div class="center-modal" id="profileCentralModal">
+        <div class="modal-header">
+            <h2>Meu Perfil</h2>
+            <button class="close-panel-btn" id="closeProfileModalBtn">&times;</button>
+        </div>
+
+        <button class="google-login-btn" onclick="alert('Conectando ao Google...')">
+            <svg class="google-icon-svg" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M5.266 9.765A7.077 7.077 0 0 1 12 4.909c1.69 0 3.218.6 4.418 1.582L19.91 3C17.782 1.145 15.055 0 12 0 7.34 0 3.323 2.673 1.391 6.564l3.875 3.201z"/>
+                <path fill="#4285F4" d="M23.49 12.275c0-.796-.073-1.564-.205-2.305H12v4.364h6.44a5.505 5.505 0 0 1-2.387 3.614v3.004h3.855c2.254-2.077 3.582-5.132 3.582-8.677z"/>
+                <path fill="#FBBC05" d="M5.266 14.235A7.1 7.1 0 0 1 4.909 12c0-.79.132-1.55.357-2.265L1.391 6.534A11.93 11.93 0 0 0 0 12c0 1.99.486 3.868 1.345 5.532l3.92-3.297z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.955-1.077 7.94-2.923l-3.854-3.004c-1.07.714-2.437 1.141-4.086 1.141-3.155 0-5.823-2.132-6.777-4.995L1.31 17.514C3.218 21.377 7.286 24 12 24z"/>
+            </svg>
+            Entrar com o Google
+        </button>
+
+        <div class="modal-divider">ou atualize seus dados manuais</div>
+
+        <div class="avatar-container-wrapper">
+            <img src="user.png" class="profile-large-avatar" id="modalProfileAvatar" alt="Avatar do Usuário" onclick="toggleAvatarOptions()">
+            <span class="change-avatar-hint" onclick="toggleAvatarOptions()">Clique na foto para alterar</span>
+            
+            <div class="avatar-options-box" id="avatarOptionsBox">
+                <p style="font-size: 13px; font-weight:600; margin-bottom:8px; color:#4a5568;">Escolha um animalzinho:</p>
+                <div class="avatar-preset-list">
+                    <div class="avatar-preset-item" style="background:#cbd5e0; display:flex; align-items:center; justify-content:center; font-size:22px;" onclick="changeAvatarPreset('🐶')">🐶</div>
+                    <div class="avatar-preset-item" style="background:#cbd5e0; display:flex; align-items:center; justify-content:center; font-size:22px;" onclick="changeAvatarPreset('🐱')">🐱</div>
+                    <div class="avatar-preset-item" style="background:#cbd5e0; display:flex; align-items:center; justify-content:center; font-size:22px;" onclick="changeAvatarPreset('🦜')">🦜</div>
+                    <div class="avatar-preset-item" style="background:#cbd5e0; display:flex; align-items:center; justify-content:center; font-size:22px;" onclick="changeAvatarPreset('👤')">👤</div>
+                </div>
+                
+                <p style="font-size: 12px; margin: 8px 0; color:#718096;">Ou envie do seu dispositivo:</p>
+                <input type="file" id="deviceAvatarInput" accept="image/*" style="font-size: 12px;" onchange="uploadAvatarFromDevice(event)">
+            </div>
+        </div>
+
+        <div class="form-input-box">
+            <label>Nome Completo</label>
+            <input type="text" id="profileNameInput" placeholder="Digite seu nome" value="Cliente Patas Unidas">
+        </div>
+        <div class="form-input-box">
+            <label>E-mail</label>
+            <input type="email" id="profileEmailInput" placeholder="Ex: exemplo@email.com" value="cliente@patasunidas.com">
+        </div>
+        <div class="form-input-box">
+            <label>Telefone / WhatsApp</label>
+            <input type="text" placeholder="(00) 99999-0000">
+        </div>
+
+        <button class="yellow-checkout-btn" style="margin-top:10px;" onclick="saveProfileData()">Salvar Informações</button>
+    </div>
+
+    <div class="side-panel" id="configPanel">
+        <div class="panel-header">
+            <h2>Configurações</h2>
+            <button class="close-panel-btn" id="closeConfigBtn">&times;</button>
+        </div>
+        <p style="font-size: 15px; color: #333; font-weight: 600; margin-bottom: 15px;">Cor do Plano de Fundo:</p>
+        <div class="color-grid">
+            <div class="color-opt" style="background: #f4f6f9;" onclick="applyBgColor('#f4f6f9')">Padrão</div>
+            <div class="color-opt" style="background: #ffffff;" onclick="applyBgColor('#ffffff')">Branco</div>
+        </div>
+    </div>
+
+    <div class="side-panel" id="cartPanel">
+        <div class="panel-header">
+            <button class="back-to-cart-arrow-btn" id="backToCartArrowBtn" style="display: none;" onclick="switchToCartProductsView()">←</button>
+            <h2 id="cartPanelTitle" style="margin-left: 10px; flex: 1;">Minha Sacola</h2>
+            <button class="close-panel-btn" onclick="closeAll()">&times;</button>
+        </div>
+        
+        <div class="cart-content-wrapper" id="flowCartProducts">
+            <div class="cart-items-scroll" id="cartItemsContainer"></div>
+            <div class="cart-footer-summary">
+                <div class="total-price-container" style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                    <span>Total selecionado:</span>
+                    <span class="total-price-value" id="cartTotalValue" style="font-weight:bold;">R$ 0,00</span>
+                </div>
+                <button class="yellow-checkout-btn" id="goToPaymentBtn">Finalizar Compra</button>
+            </div>
+        </div>
+
+        <div class="internal-payment-section" id="flowPaymentFields">
+            <div class="coupon-section-box">
+                <div class="coupon-title">🎟️ Possui Cupom de Desconto?</div>
+                <div class="coupon-input-group">
+                    <input type="text" id="couponCodeInput" placeholder="Ex: PATAS10">
+                    <button class="apply-coupon-btn" onclick="validateAndApplyCoupon()">Aplicar</button>
+                </div>
+                <div id="couponStatusMessage" style="font-size: 12px; margin-top: 5px; font-weight: 600; display: none;"></div>
+            </div>
+
+            <div class="payment-options-row">
+                <button class="payment-method-tab-btn selected" id="tabCardBtn" onclick="switchPaymentMethod('card')">Cartão</button>
+                <button class="payment-method-tab-btn" id="tabPixBtn" onclick="switchPaymentMethod('pix')">Pix</button>
+                <button class="payment-method-tab-btn" id="tabBoletoBtn" onclick="switchPaymentMethod('boleto')">Boleto</button>
+            </div>
+
+            <div class="form-sub-section active" id="subSectionCard">
+                <div class="form-input-box"><label>Número do Cartão</label><input type="text" placeholder="0000 0000 0000 0000"></div>
+                <div class="form-input-box"><label>Nome do Titular</label><input type="text" placeholder="Nome como impresso"></div>
+                <div class="form-row-double">
+                    <div class="form-input-box" style="flex: 1;"><label>Validade</label><input type="text" placeholder="MM/AA"></div>
+                    <div class="form-input-box" style="flex: 1;"><label>CVV</label><input type="password" placeholder="123"></div>
+                </div>
+            </div>
+
+            <div class="form-sub-section" id="subSectionPix">
+                <div class="pix-qr-container">
+                    <div class="mock-qr-code">[ QR CODE PIX ]</div>
+                    <p style="font-size: 13px; color: #4a5568; margin-bottom: 8px;">Escaneie o código acima ou use o Copie e Cole:</p>
+                    <input type="text" value="00020126360014BR.GOV.BCB.PIX0114patasunidaspix" style="width:100%; padding:8px; font-size:12px; text-align:center; border:1px solid #cbd5e0; border-radius:6px;" readonly>
+                    <button class="copy-code-btn" onclick="alert('Código Pix copiado!')">Copiar Código</button>
+                </div>
+            </div>
+
+            <div class="form-sub-section" id="subSectionBoleto">
+                <div class="boleto-barcode-container">
+                    <p style="font-size: 13px; color: #4a5568; margin-bottom: 10px; font-weight: 500;">Boleto gerado! Copie o código de barras abaixo para pagar no seu banco:</p>
+                    <input type="text" value="34191.79001 01043.513184 91020.150008 7 983200000" style="width:100%; padding:8px; font-size:12px; text-align:center; border:1px solid #cbd5e0; border-radius:6px; font-family:monospace;" readonly>
+                    <button class="copy-code-btn" onclick="alert('Linha digitável do boleto copiada!')">Copiar Código de Barras</button>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+                <span style="font-size: 15px;">Total a pagar:</span>
+                <span id="paymentTotalValue" style="font-weight:bold; font-size:16px; color:#28a745;">R$ 0,00</span>
+            </div>
+
+            <button class="yellow-checkout-btn" style="background:#28a745; color:white; margin-top:15px;" id="executePaymentFinalBtn" onclick="alert('Pedido finalizado com sucesso! Obrigado por comprar na Patas Unidas 🐾')">Confirmar Pagamento</button>
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const setasImg = document.getElementById('setasImg');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            setasImg.classList.toggle('rotated');
+        });
+
+        // Lógica do Carrossel
+        let currentSlide = 0;
+        let carouselInterval;
+
+        function startCarouselAutoPlay() {
+            const trackRef = document.getElementById('carouselTrack');
+            if (carouselInterval) clearInterval(carouselInterval);
+            carouselInterval = setInterval(() => {
+                if(trackRef) {
+                    currentSlide = (currentSlide + 1) % 2;
+                    trackRef.style.transform = `translateX(-${currentSlide * 50}%)`;
+                }
+            }, 5000);
+        }
+
+        function setupCarouselEvents() {
+            const trackRef = document.getElementById('carouselTrack');
+            const prevRef = document.getElementById('prevBtn');
+            const nextRef = document.getElementById('nextBtn');
+            
+            if(nextRef && prevRef && trackRef) {
+                nextRef.onclick = () => {
+                    currentSlide = (currentSlide + 1) % 2;
+                    trackRef.style.transform = `translateX(-${currentSlide * 50}%)`;
+                    startCarouselAutoPlay();
+                };
+                prevRef.onclick = () => {
+                    currentSlide = (currentSlide - 1 + 2) % 2;
+                    trackRef.style.transform = `translateX(-${currentSlide * 50}%)`;
+                    startCarouselAutoPlay();
+                };
+                startCarouselAutoPlay();
+            }
+        }
+
+        // Notificações Popover
+        const notificationBtn = document.getElementById('notificationBtn');
+        const notificationsPopover = document.getElementById('notificationsPopover');
+        notificationBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notificationsPopover.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            notificationsPopover.classList.remove('active');
+        });
+
+        // Modais Gerais e Novos Painéis
+        const globalOverlay = document.getElementById('globalOverlay');
+        const configPanel = document.getElementById('configPanel');
+        const cartPanel = document.getElementById('cartPanel');
+        const profileCentralModal = document.getElementById('profileCentralModal');
+        
+        const openConfigBtn = document.getElementById('openConfigBtn');
+        const closeConfigBtn = document.getElementById('closeConfigBtn');
+        const openCartBtn = document.getElementById('openCartBtn');
+        const navProfileBtn = document.getElementById('navProfileBtn');
+        const closeProfileModalBtn = document.getElementById('closeProfileModalBtn');
+        const mainContent = document.getElementById('mainContent');
+
+        const flowCartProducts = document.getElementById('flowCartProducts');
+        const flowPaymentFields = document.getElementById('flowPaymentFields');
+        const goToPaymentBtn = document.getElementById('goToPaymentBtn');
+        const backToCartArrowBtn = document.getElementById('backToCartArrowBtn');
+        const cartPanelTitle = document.getElementById('cartPanelTitle');
+
+        let currentCartTotal = 0;
+        let activeDiscount = 0;
+
+        openConfigBtn.addEventListener('click', () => { closeAll(); configPanel.classList.add('active'); globalOverlay.style.display = 'block'; });
+        closeConfigBtn.addEventListener('click', closeAll);
+        
+        navProfileBtn.addEventListener('click', () => { closeAll(); profileCentralModal.classList.add('active'); globalOverlay.style.display = 'block'; });
+        closeProfileModalBtn.addEventListener('click', closeAll);
+
+        openCartBtn.addEventListener('click', () => { 
+            closeAll();
+            cartPanel.classList.add('active'); 
+            globalOverlay.style.display = 'block'; 
+            switchToCartProductsView();
+            renderGlobalCart(); 
+        });
+
+        function switchToCartProductsView() {
+            cartPanelTitle.textContent = "Minha Sacola";
+            backToCartArrowBtn.style.display = 'none';
+            flowCartProducts.style.display = 'flex'; 
+            flowPaymentFields.style.display = 'none';
+        }
+
+        function switchToPaymentView() {
+            cartPanelTitle.textContent = "Pagamento";
+            backToCartArrowBtn.style.display = 'flex';
+            flowCartProducts.style.display = 'none'; 
+            flowPaymentFields.style.display = 'flex';
+            updatePaymentValues();
+        }
+
+        goToPaymentBtn.addEventListener('click', switchToPaymentView);
+
+        function closeAll() { 
+            configPanel.classList.remove('active'); 
+            cartPanel.classList.remove('active'); 
+            profileCentralModal.classList.remove('active');
+            document.getElementById('avatarOptionsBox').classList.remove('active');
+            globalOverlay.style.display = 'none'; 
+        }
+        
+        globalOverlay.addEventListener('click', closeAll);
+
+        function applyBgColor(color) { mainContent.style.backgroundColor = color; localStorage.setItem('selectedBgColor', color); }
+
+        // LÓGICA DO AVATAR E PERFIL CENTRAL
+        function toggleAvatarOptions() {
+            document.getElementById('avatarOptionsBox').classList.toggle('active');
+        }
+
+        function changeAvatarPreset(emoji) {
+            const avatarImg = document.getElementById('modalProfileAvatar');
+            const navAvatar = document.getElementById('navAvatarImg');
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 100; canvas.height = 100;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#cbd5e0'; ctx.fillRect(0, 0, 100, 100);
+            ctx.font = '50px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(emoji, 50, 53);
+            
+            const dataUrl = canvas.toDataURL();
+            avatarImg.src = dataUrl;
+            navAvatar.src = dataUrl;
+        }
+
+        function uploadAvatarFromDevice(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('modalProfileAvatar').src = e.target.result;
+                    document.getElementById('navAvatarImg').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveProfileData() {
+            alert('Informações atualizadas com sucesso! 🐾');
+            closeAll();
+        }
+
+        // Troca Dinâmica das Formas de Pagamento
+        window.switchPaymentMethod = function(method) {
+            document.getElementById('tabCardBtn').classList.remove('selected');
+            document.getElementById('tabPixBtn').classList.remove('selected');
+            document.getElementById('tabBoletoBtn').classList.remove('selected');
+            
+            document.getElementById('subSectionCard').classList.remove('active');
+            document.getElementById('subSectionPix').classList.remove('active');
+            document.getElementById('subSectionBoleto').classList.remove('active');
+
+            if(method === 'card') {
+                document.getElementById('tabCardBtn').classList.add('selected');
+                document.getElementById('subSectionCard').classList.add('active');
+            } else if(method === 'pix') {
+                document.getElementById('tabPixBtn').classList.add('selected');
+                document.getElementById('subSectionPix').classList.add('active');
+            } else if(method === 'boleto') {
+                document.getElementById('tabBoletoBtn').classList.add('selected');
+                document.getElementById('subSectionBoleto').classList.add('active');
+            }
+        }
+
+        // Lógica de Validação de Cupons
+        window.validateAndApplyCoupon = function() {
+            const input = document.getElementById('couponCodeInput');
+            const message = document.getElementById('couponStatusMessage');
+            
+            if (input.value.trim().toUpperCase() === 'PATAS10') {
+                activeDiscount = 0.10; 
+                message.style.color = '#28a745';
+                message.textContent = 'Cupom PATAS10 aplicado! 10% de desconto.';
+                message.style.display = 'block';
+            } else {
+                activeDiscount = 0;
+                message.style.color = '#e53e3e';
+                message.textContent = 'Cupom inválido.';
+                message.style.display = 'block';
+            }
+            calculateTotals();
+        }
+
+        // Alteração de Quantidade
+        window.changeQty = function(index, amount) {
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            if(cart[index]) {
+                let currentQty = cart[index].quantity || 1;
+                currentQty += amount;
+                if(currentQty < 1) currentQty = 1;
+                cart[index].quantity = currentQty;
+                localStorage.setItem('cartItems', JSON.stringify(cart));
+                renderGlobalCart();
+            }
+        }
+
+        window.toggleSelectProduct = function() {
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            const rows = document.querySelectorAll('.cart-product-row');
+            let totalGeneralPrice = 0;
+
+            rows.forEach(row => {
+                const checkbox = row.querySelector('.cart-item-checkbox');
+                if(checkbox && checkbox.checked) {
+                    const priceAttr = parseFloat(checkbox.getAttribute('data-raw-price')) || 0;
+                    const qtyAttr = parseInt(checkbox.getAttribute('data-qty')) || 1;
+                    totalGeneralPrice += (priceAttr * qtyAttr);
+                }
+            });
+
+            currentCartTotal = totalGeneralPrice;
+            document.getElementById('cartTotalValue').textContent = `R$ ${totalGeneralPrice.toFixed(2).replace('.', ',')}`;
+            updatePaymentValues();
+        }
+
+        function updatePaymentValues() {
+            const finalPrice = currentCartTotal * (1 - activeDiscount);
+            document.getElementById('paymentTotalValue').textContent = `R$ ${finalPrice.toFixed(2).replace('.', ',')}`;
+        }
+
+        // RENDERIZAÇÃO CORRIGIDA DO CARRINHO (Busca item.name ou item.title)
+        function renderGlobalCart() {
+            const container = document.getElementById('cartItemsContainer');
+            const navCartBadge = document.getElementById('navCartBadge');
+            
+            if(!container) return;
+            
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            container.innerHTML = '';
+            
+            if(cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:30px; color:#718096;">Sua sacola está vazia.</p>';
+                document.getElementById('cartTotalValue').textContent = 'R$ 0,00';
+                navCartBadge.style.display = 'none';
+                currentCartTotal = 0;
+                return;
+            }
+            
+            navCartBadge.style.display = 'flex';
+            navCartBadge.textContent = cart.length;
+            
+            cart.forEach((item, index) => {
+                let quantity = item.quantity || 1;
+                let rawPrice = parseFloat(item.price) || 0;
+                
+                let productName = item.name || item.title || 'Produto sem nome';
+                const isChecked = item.selected !== false ? 'checked' : '';
+                
+                const productRow = document.createElement('div');
+                productRow.className = 'cart-product-row';
+                productRow.innerHTML = `
+                    <input type="checkbox" class="cart-item-checkbox" ${isChecked} data-raw-price="${rawPrice}" data-qty="${quantity}" onchange="toggleSelectProduct()">
+                    <img src="${item.img || 'logo.png'}" class="cart-product-img" alt="${productName}">
+                    <div class="cart-product-details">
+                        <div class="cart-product-title">${productName}</div>
+                        <div class="cart-product-meta">Variação: ${item.kg || 'N/A'}</div>
+                        <div class="cart-product-price">R$ ${rawPrice.toFixed(2).replace('.', ',')}</div>
+                        
+                        <div class="quantity-control-container">
+                            <button class="quantity-btn" onclick="changeQty(${index}, -1)">-</button>
+                            <span class="quantity-value-display">${quantity}</span>
+                            <button class="quantity-btn" onclick="changeQty(${index}, 1)">+</button>
+                        </div>
+                        
+                        <button class="remove-item-text" onclick="removeGlobalCartItem(${index})">Remover item</button>
+                    </div>
+                `;
+                container.appendChild(productRow);
+            });
+
+            calculateTotals();
+        }
+
+        window.removeGlobalCartItem = function(index) {
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cartItems', JSON.stringify(cart));
+            renderGlobalCart();
+        }
+
+        // Template Inicial das Curiosidades
+        const initialDashboardHTML = `
+            <div class="carousel-container">
+                <div class="carousel-track" id="carouselTrack">
+                    <div class="carousel-slide">
+                        <img src="Anuncio1.png" alt="Anúncio 1">
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="anuncio2.png" alt="Anúncio 2">
+                    </div>
+                </div>
+                <button class="carousel-arrow arrow-left" id="prevBtn">&#10094;</button>
+                <button class="carousel-arrow arrow-right" id="nextBtn">&#10095;</button>
+            </div>
+            <h3 class="section-title-main">💡 Curiosidades sobre o mundo Pet</h3>
+            <div class="curiosities-grid">
+                <div class="curiosity-card">
+                    <h4>Olfato Extraordinário 🐶</h4>
+                    <p>O olfato dos cachorros é até 100 mil vezes mais potente do que o dos seres humanos.</p>
+                </div>
+                <div class="curiosity-card">
+                    <h4>O Ronrom dos Gatos 🐱</h4>
+                    <p>Além de demonstrar felicidade, ajuda na regeneração tecidual.</p>
+                </div>
+            </div>
+        `;
+
+        function restoreMainDashboard(e) {
+            if(e) e.preventDefault();
+            document.querySelectorAll('.sidebar-menu li').forEach(row => row.classList.remove('active'));
+            document.getElementById('menuHomeTab').classList.add('active');
+            mainContent.innerHTML = `<div id="dashboardView">${initialDashboardHTML}</div>`;
+            setupCarouselEvents();
+        }
+
+        // ==========================================
+        // INJETADO: INTEGRAÇÃO DA BARRA DE PESQUISA INTELIGENTE
+        // ==========================================
+        const searchInput = document.getElementById('searchInput');
+        const searchSuggestions = document.getElementById('searchSuggestions');
+
+        // Base de dados simulada dos seus produtos e páginas
+        const databaseProducts = [
+            { name: "Ração Premium Golden Gatos", category: "Ração", url: "racao.html" },
+            { name: "Ração Royal Canin Cães", category: "Ração", url: "racao.html" },
+            { name: "Ração Dog Chow Filhotes", category: "Ração", url: "racao.html" },
+            { name: "Brinquedo Mordedor Interativo", category: "Brinquedos", url: "brinquedos.html" },
+            { name: "Bolinha de Borracha Resistente", category: "Brinquedos", url: "brinquedos.html" },
+            { name: "Arranhador de Gato com Rampa", category: "Brinquedos", url: "brinquedos.html" },
+        ];
+
+        // Escuta digitação para Autocomplete
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.toLowerCase().trim();
+            searchSuggestions.innerHTML = "";
+
+            if (query.length === 0) {
+                searchSuggestions.style.display = "none";
+                return;
+            }
+
+            const filtered = databaseProducts.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.category.toLowerCase().includes(query)
+            );
+
+            if (filtered.length > 0) {
+                filtered.forEach(product => {
+                    const div = document.createElement('div');
+                    div.className = 'suggestion-item';
+                    div.innerHTML = `<span>${product.name}</span><span class="suggestion-category">${product.category}</span>`;
+                    
+                    div.addEventListener('click', () => {
+                        window.location.href = product.url;
+                    });
+                    searchSuggestions.appendChild(div);
+                });
+                searchSuggestions.style.display = "block";
+            } else {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.innerHTML = `<span style="color: #999;">Nenhum produto encontrado...</span>`;
+                searchSuggestions.appendChild(div);
+                searchSuggestions.style.display = "block";
+            }
+        });
+
+        // Fechar sugestões ao clicar fora
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+                searchSuggestions.style.display = "none";
+            }
+        });
+
+        // Redirecionamento ao apertar ENTER
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const query = searchInput.value.toLowerCase().trim();
+                
+                if (query.includes('ração') || query.includes('racao')) {
+                    window.location.href = "racao.html";
+                } else if (query.includes('brinquedo')) {
+                    window.location.href = "brinquedos.html";
+                } else if (query.includes('remedio') || query.includes('remédio')) {
+                    window.location.href = "remedios.html";
+                } else if (query.includes('agendamento') || query.includes('banho') || query.includes('tosa')) {
+                    window.location.href = "agendamento.html";
+                } else if (query.includes('doação') || query.includes('doacao')) {
+                    window.location.href = "doacoes.html";
+                } else {
+                    const exactMatch = databaseProducts.find(p => p.name.toLowerCase().includes(query));
+                    if (exactMatch) {
+                        window.location.href = exactMatch.url;
+                    } else {
+                        alert('Nenhuma seção correspondente encontrada! Tente termos como: Ração, Brinquedos ou Remédios.');
+                    }
+                }
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'cartItems') renderGlobalCart();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedColor = localStorage.getItem('selectedBgColor');
+            if (savedColor) applyBgColor(savedColor);
+            setupCarouselEvents();
+            renderGlobalCart(); 
+        });
+        
+    </script>
+</body>
+</html>
